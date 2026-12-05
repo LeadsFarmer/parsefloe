@@ -12,7 +12,14 @@ export async function smartRoute({bytes,name,inspect,anydoc,liteparse,language,m
   let pages=null;
   try{progress('inspection');pages=await inspect(bytes);if(!Array.isArray(pages)||!pages.length)throw Error('No page metadata')}
   catch{pages=null;warnings.push('PDF inspection unavailable; using parser fallback.')}
-  const needsOcr=pages?.some(p=>p.needsOcr);
+  // Sparse native text alone is not evidence that a page is scanned.
+  // LiteParse may flag ordinary short text pages (e.g. cover pages) as sparse.
+  const needsOcr=pages?.some(p=>{
+    if(!p.needsOcr)return false;
+    const reasons=Array.isArray(p.reasons)?p.reasons:[];
+    if(reasons.length&&reasons.every(r=>r==='sparse-text')&&p.textLength>0&&!p.hasSubstantialImages&&!p.fullPageImage&&!p.isGarbled)return false;
+    return true;
+  });
   if(needsOcr){
     if(pages.length<=maxOcrPages){
       try{return finish(await attempt('liteparse-ocr',()=>liteparse(bytes,true,language,pages)),'liteparse-ocr','ocr_recommended_by_inspection')}
