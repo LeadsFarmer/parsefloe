@@ -50,6 +50,10 @@ Select up to 20 files or a supported folder (200 MiB total, 50 MiB per file). Th
 
 Every browser result now carries a versioned, reference-free quality report with corruption, repetition and available OCR-coverage indicators. Smart Router checks Docling.rs once when AnyDoc output contains severe text corruption. Choose **Compare engines** to inspect alternative results, timings and word overlap (up to five files, 10 MiB each), then select the output you want to export. The score is a heuristic, not measured accuracy. See the [rules and limitations](docs/quality.md).
 
+## International interface and localized tools
+
+ParseFloe Online supports English, French, Spanish, German, Italian, Portuguese, Turkish and Arabic interface languages, including RTL for Arabic. Browser language detection and a manual selector share one local application, preserve conversion results, and do not change OCR language. Localized tool pages are generated at build time with canonical/hreflang links and sitemap entries. See [internationalization](docs/i18n.md).
+
 ## Multilingual OCR
 
 17 locally hosted OCR language models: English, French, Spanish, German, Italian, Portuguese, Dutch, Polish, Turkish, Arabic, Russian, Ukrainian, Hindi, Simplified Chinese, Traditional Chinese, Japanese and Korean. Choose one or two distinct languages (for example `ara+fra` in MCP). The browser downloads only models used during conversion; the optional full offline pack and local MCP v0.2.0 include all 17. See [language codes, tests and limitations](docs/ocr-languages.md). This is OCR language selection, not translation, automatic language detection or UI localization.

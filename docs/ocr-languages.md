@@ -22,7 +22,7 @@ The browser converter and local MCP v0.2.0 share the same 17-model catalog and p
 | jpn | Japanese | 日本語 |
 | kor | Korean | 한국어 |
 
-Select a primary language and optionally a second distinct language. MCP uses a single string (e.g. `ara+fra`). English is the default. Language selection does not translate documents or localize the UI. Native PDF/Office extraction is distinct from OCR and not restricted to these language models.
+Select a primary language and optionally a second distinct language. MCP uses a single string (e.g. `ara+fra`). English is the default. OCR language selection does not translate documents or change the separately localized UI. Native PDF/Office extraction is distinct from OCR and not restricted to these language models.
 
 ## Resource use
 
