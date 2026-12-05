@@ -1,5 +1,6 @@
 import {MAX_BYTES,MAX_MIB,MAX_NATIVE_PAGES,MAX_OCR_PAGES} from './limits.js';
 import {smartRoute} from './router.js';
+import {convertDocling} from './docling.js';
 const hints=new Set(['pdf','doc','docx','ppt','pptx','xls','xlsx','odt','ods','odp','rtf','epub','csv']);
 let anydocInit,liteparseInit,ocrSequence=0;
 const pending=new Map();
@@ -62,14 +63,14 @@ self.onmessage=async({data})=>{
     const language=['eng','fra','eng+fra'].includes(data.language)?data.language:'eng';
     let selected=data.engine,result,routing;
     if(selected==='auto'){
-      const routed=await smartRoute({bytes,name:data.name,inspect:inspectPdf,anydoc,liteparse,language,maxOcrPages:MAX_OCR_PAGES,progress:engine=>self.postMessage({kind:'routing',engine})});
+      const routed=await smartRoute({bytes,name:data.name,inspect:inspectPdf,anydoc,liteparse,docling:convertDocling,language,maxOcrPages:MAX_OCR_PAGES,progress:engine=>self.postMessage({kind:'routing',engine})});
       ({selected,result,routing}=routed);
     }else{
-      result=selected==='anydoc'?await anydoc(bytes,data.name):await liteparse(bytes,selected==='liteparse-ocr',language);
+      result=selected==='anydoc'?await anydoc(bytes,data.name):selected==='docling'?await convertDocling(bytes,data.name):await liteparse(bytes,selected==='liteparse-ocr',language);
       routing={mode:'manual',selected,reason:'user_selected',attempts:[{engine:selected,status:'success'}],warnings:[]};
     }
-    const markdown=selected==='anydoc',ocr=selected==='liteparse-ocr';
-    const notice=markdown?'Review the extracted text. For scanned PDFs choose the local OCR mode.':ocr?(result.ocrFailed?'Some OCR pages failed. Review the partial output.':result.ocrAttempted?'Local OCR attempted on '+result.ocrAttempted+' page(s). Review the experimental output; completeness is not guaranteed.':'No OCR was required by the parser. Review the extracted text.'):(result.ocrPages.length?'OCR is recommended for '+result.ocrPages.length+' page(s). Choose the local OCR mode.':'Native text only; completeness is not guaranteed.');
+    const markdown=selected==='anydoc'||selected==='docling',ocr=selected==='liteparse-ocr';
+    const notice=selected==='docling'?'Docling.rs lightweight mode. PDF extraction uses the native text layer, without ML layout or OCR. Review the output.':markdown?'Review the extracted text. For scanned PDFs choose the local OCR mode.':ocr?(result.ocrFailed?'Some OCR pages failed. Review the partial output.':result.ocrAttempted?'Local OCR attempted on '+result.ocrAttempted+' page(s). Review the experimental output; completeness is not guaranteed.':'No OCR was required by the parser. Review the extracted text.'):(result.ocrPages.length?'OCR is recommended for '+result.ocrPages.length+' page(s). Choose the local OCR mode.':'Native text only; completeness is not guaranteed.');
     const text=markdown?result.markdown:result.text;
     const json=JSON.stringify({...result,routing},null,2);
     self.postMessage({ok:true,text,json,extension:markdown?'md':'txt',engine:result.engine,format:result.format,routing,notice:[...routing.warnings,notice].join(' ')});

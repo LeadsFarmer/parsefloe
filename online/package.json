@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "build": "node scripts/prepare-ocr-assets.mjs && vite build",
+    "build": "node scripts/prepare-ocr-assets.mjs && vite build && node scripts/build-pwa.mjs",
     "preview": "vite preview",
-    "test": "node test.mjs"
+    "test": "node --test router.test.mjs && node test.mjs && node offline.test.mjs"
   },
   "dependencies": {
     "@firecrawl/anydoc-wasm": "0.2.4",
@@ -15,10 +15,12 @@
     "tesseract.js-core": "7.0.0",
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/fra": "1.0.0",
-    "fflate": "0.8.2"
+    "fflate": "0.8.2",
+    "docling.rs-wasm": "2.3.0"
   },
   "devDependencies": {
     "vite": "7.3.8",
-    "playwright": "1.65.2"
+    "playwright": "1.65.2",
+    "@resvg/resvg-js": "2.6.2"
   }
 }

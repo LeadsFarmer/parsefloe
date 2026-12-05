@@ -23,21 +23,26 @@ Choose files or a folder, convert them locally with Smart Router (or a manual en
 | Document input limit | 50 MiB | 5 MiB |
 | Automatic engine selection | Smart Router with PDF inspection and fallback | Manual engine selection |
 | Batch conversion | Up to 20 files / 200 MiB total, sequential; ZIP export | Individual API requests |
-| Document to Markdown | AnyDoc | AnyDoc |
+| Document to Markdown | AnyDoc or Docling.rs | AnyDoc |
+| Install / offline pack | PWA in supported browsers | Not applicable |
 | PDF native text and JSON | LiteParse, up to 50 pages | LiteParse, up to 50 pages |
 | Scanned PDF OCR | Experimental Tesseract.js, English/French, up to 20 pages | Not implemented |
 | Account or API token | None | Own Cloudflare account and runtime API token |
 | Processing location | Your device | Your own Worker |
 
-**Privacy:** the browser downloads the parser runtime and language assets from the static site. Documents are processed on the user's device, not uploaded to a conversion service. No shared processing API is involved.
+**Privacy:** the browser downloads the parser runtime and language assets from the static site. Offline caching is limited to release assets, not documents or results. Documents are processed on the user's device, not uploaded to a conversion service. No shared processing API is involved.
 
 **Free tools:** [PDF to Markdown](https://leadsfarmer.github.io/parsefloe/pdf-to-markdown/) · [Word to Markdown](https://leadsfarmer.github.io/parsefloe/word-to-markdown/) · [PDF to JSON](https://leadsfarmer.github.io/parsefloe/pdf-to-json/) · [Scanned PDF OCR](https://leadsfarmer.github.io/parsefloe/scanned-pdf-ocr/).
 
 See [browser architecture and local development](docs/online.md). The 50 MiB limit is an acceptance cap, not a guarantee of successful conversion on every device.
 
+## Install and work offline
+
+Open [ParseFloe Online](https://leadsfarmer.github.io/parsefloe/online/), use your browser's Install app or Add to Home Screen option, and explicitly download the offline pack. The app shell is cached automatically; the full pack downloads the local parsing runtimes and OCR assets. The interface verifies cache completeness before reporting offline readiness. Browser storage may be evicted; recheck after updates. Documents and extracted results are not persisted by the service worker.
+
 ## Smart Router and batch mode
 
-Auto mode routes non-PDFs to AnyDoc and inspects PDF pages with LiteParse. Readable native PDFs prefer Markdown; sparse text alone is not treated as sufficient evidence of a scan when the inspection metadata indicates readable text without image or garbling signals. Pages recommended for OCR trigger local recognition within the 20-page OCR cap. Parsing failures may fall back to LiteParse native text. If OCR cannot run, warnings indicate the possibility of incomplete output. The JSON `routing` object records the selected mode and engine, reason, attempts and warnings for successful conversions. This is deterministic routing, not an external AI service or a guarantee of extraction quality.
+Auto mode routes non-PDFs to AnyDoc (Docling.rs fallback) and inspects PDF pages with LiteParse. Readable native PDFs prefer Markdown; sparse text alone is not treated as sufficient evidence of a scan when the inspection metadata indicates readable text without image or garbling signals. Pages recommended for OCR trigger local recognition within the 20-page OCR cap. Parsing failures may fall back to Docling.rs or LiteParse native text. If OCR cannot run, warnings indicate the possibility of incomplete output. The JSON `routing` object records the selected mode and engine, reason, attempts and warnings for successful conversions. This is deterministic routing, not an external AI service or a guarantee of extraction quality.
 
 Select up to 20 files or a supported folder (200 MiB total, 50 MiB per file). The browser processes them sequentially to limit concurrent memory use, keeps successful results when another file fails, and exports both text/Markdown and JSON with a manifest in a local ZIP. A 64 MiB estimated retained-output budget limits large batches; this is not a bound on total browser memory use. Cancellation keeps completed results. Choose a completed file to preview and download it individually, or use **Download all ZIP**. See the [usage, routing and ZIP format guide](docs/online.md).
 
@@ -65,8 +70,9 @@ Document ingestion is a common bottleneck in RAG, knowledge bases and agent work
 | AnyDoc WASM | Detect document formats and convert documents into Markdown | Experimental |
 | LiteParse WASM | Extract native PDF text and inspect pages for potential OCR needs | Experimental; OCR optional in browser, disabled on Workers |
 | Tesseract.js | Recognize text in scanned PDF page images | Experimental; browser only, English/French |
+| Docling.rs WASM | Markdown and native Docling JSON from Office documents and text-layer PDFs | Experimental; browser only, lightweight conversion, no Docling ML models |
 
-This repository contains the Worker and browser integration layers, not a new parser implementation. The actual parsing is provided by [Firecrawl AnyDoc](https://www.npmjs.com/package/@firecrawl/anydoc-wasm) and [LlamaIndex LiteParse](https://www.npmjs.com/package/@llamaindex/liteparse-wasm), with [Tesseract.js](https://github.com/naptha/tesseract.js) for local OCR. Their packages and models retain their own licenses.
+This repository contains the Worker and browser integration layers, not a new parser implementation. The actual parsing is provided by [Firecrawl AnyDoc](https://www.npmjs.com/package/@firecrawl/anydoc-wasm) and [LlamaIndex LiteParse](https://www.npmjs.com/package/@llamaindex/liteparse-wasm), with [Tesseract.js](https://github.com/naptha/tesseract.js) for local OCR. The lightweight browser-only [Docling.rs](https://github.com/docling-project/docling.rs) converter is also included. Their packages and models retain their own licenses.
 
 ## Architecture
 
@@ -74,7 +80,7 @@ This repository contains the Worker and browser integration layers, not a new pa
 flowchart LR
   A[Document or batch] --> B[Browser Web Worker / Smart Router]
   A --> C[Self-hosted Cloudflare Worker]
-  B --> D[AnyDoc / LiteParse WASM]
+  B --> D[AnyDoc / LiteParse / Docling.rs WASM]
   B --> E[Tesseract.js local OCR]
   C --> F[AnyDoc / LiteParse WASM]
   D --> G[Markdown / text / JSON]
@@ -165,8 +171,10 @@ Start both local Workers as described above, then run `npm run benchmark` from t
 - [x] English OCR smoke test on an image-only PDF.
 - [ ] Dedicated French OCR, full-limit file and Safari/iPhone tests.
 - [x] Smart Router and sequential batch processing with ZIP export.
-- [ ] Offline PWA and MCP integration.
-- [ ] Evaluate additional parsing engines, including Docling.rs, before integration.
+- [x] Offline PWA implementation with opt-in static asset pack.
+- [ ] MCP integration.
+- [x] Integrate the lightweight Docling.rs WASM converter as a manual engine and fallback.
+- [ ] Evaluate Docling ML layout/table models separately; no advanced Docling OCR is shipped.
 - [ ] Build extraction-quality scoring and multi-engine comparisons.
 - [ ] Broader benchmarks with scanned, mixed-content and multi-page documents.
 - Better detection of scanned and mixed-content documents.

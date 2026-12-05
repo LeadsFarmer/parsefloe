@@ -2,6 +2,16 @@
 
 The browser converter uses the same pinned upstream WASM engines as the Workers, but runs inside a dedicated browser Web Worker. There is no processing API, no API key and no file upload. The static website serves JavaScript and WASM assets. No third-party CDN is used by the converter.
 
+## Install and use without a connection
+
+The PWA is served from the converter's own scope. On a supported desktop/mobile browser use **Install app** or the browser's install menu; on iOS Safari use Share → Add to Home Screen. Installation alone does not download all engines.
+
+Click **Download offline pack** while connected and keep the page open until **Offline ready** appears. The service worker caches only the static files listed by the build, including the four engines and English/French OCR assets. The reported size is uncompressed stored asset size, not actual transfer size. No document or output is written to Cache Storage. Updates use a version-specific cache; close old tabs to activate the new version and verify/download its pack. Storage is subject to browser quotas and eviction. If a browser does not support service workers, online on-device conversion still works.
+
+## Docling.rs lightweight mode
+
+Select **Docling.rs** manually or allow Smart Router to try it when AnyDoc fails. The pinned `docling.rs-wasm@2.3.0` package runs with its web initialization target in a dedicated parsing worker. Markdown uses image placeholders; the JSON includes the native Docling document object and ParseFloe routing metadata. PDF parsing is text-layer only: Docling layout/table ML, ONNX models and Docling OCR are not included. LiteParse + Tesseract remains the scanned-PDF route.
+
 ## Local development
 
 Node.js 22 (22.12+).
@@ -13,7 +23,7 @@ npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-Open the URL printed by Vite. Choose Smart Router for automatic local routing, AnyDoc for Markdown, LiteParse for native PDF text and page metadata, or LiteParse + local OCR for scanned PDFs in English/French. Select multiple files or a folder in supported browsers, and export a ZIP containing each successful result and a manifest. Export JSON, Markdown or plain text as applicable. A synthetic PDF sample is generated locally.
+Open the URL printed by Vite. Choose Smart Router for automatic local routing, AnyDoc or Docling.rs for Markdown, LiteParse for native PDF text and page metadata, or LiteParse + local OCR for scanned PDFs in English/French. Select multiple files or a folder in supported browsers, and export a ZIP containing each successful result and a manifest. Export JSON, Markdown or plain text as applicable. A synthetic PDF sample is generated locally.
 
 ## Convert documents in the browser
 
@@ -29,11 +39,11 @@ Changing the engine or OCR language clears previous results, so export results b
 
 | Input or inspection result | Route |
 | --- | --- |
-| Non-PDF document | AnyDoc |
+| Non-PDF document | AnyDoc, then Docling.rs if conversion fails |
 | Readable native PDF | AnyDoc Markdown preferred |
 | PDF with pages recommended for OCR, within the OCR cap | LiteParse + local Tesseract.js |
 | OCR recommendation on a PDF beyond the OCR cap, or OCR failure | Attempt LiteParse native extraction with a warning |
-| AnyDoc PDF conversion failure | OCR fallback for an OCR-required error when eligible; otherwise LiteParse native extraction |
+| AnyDoc PDF conversion failure | OCR fallback for an OCR-required error when eligible; otherwise Docling.rs native text, then LiteParse native extraction if necessary |
 
 PDF detection uses its byte signature. Inspection uses LiteParse's page complexity signals. A sparse-text-only recommendation does not trigger OCR when the metadata indicates readable native text without substantial image or garbling signals. This is a conservative heuristic, not a document-quality score. Encrypted or unreadable documents can still fail.
 
@@ -79,8 +89,8 @@ parsefloe-results.zip
 - Output is rendered as plain text, never interpreted as HTML. No remote resources are needed for parsing.
 - The initial engine download consumes static hosting bandwidth. Devices vary in available memory and CPU.
 - OCR is experimental and may be selected automatically by Smart Router (the default), or manually. LiteParse supplies page rasters to a local Tesseract.js worker, one page at a time. English and French models are downloaded only when used; all assets are served by the site. No OCR model or document is sent to a third-party service. Scanned or encrypted files can still fail; LiteParse marks output incomplete.
-- Offline/PWA support and wider browser and device compatibility testing are future work.
+- The PWA supports an opt-in offline asset pack in supported browsers. Real-device Safari/iPhone installation, cache persistence and offline behavior still require dedicated validation.
 
 The Pages workflow builds the static site and runs Chromium smoke tests with native PDF, CSV, a synthetic image-only PDF, a padded native PDF above 6 MiB, JSON export, the 50 MiB rejection threshold, default automatic routing, a mixed batch with duplicate names and an empty file, ZIP contents and manifest, and network request restrictions before publishing. See [CI runs](https://github.com/LeadsFarmer/parsefloe/actions).
 
-The [validated browser run on December 5, 2026](https://github.com/LeadsFarmer/parsefloe/actions/runs/47548904140) completed both the browser smoke tests and deployment. English OCR recognition is tested with a synthetic image-only PDF. French model support is included, but dedicated French recognition accuracy tests, exact 50 MiB conversion, full batch-capacity and real-device Safari/iPhone tests remain outstanding.
+The previous [validated browser run on December 5, 2026](https://github.com/LeadsFarmer/parsefloe/actions/runs/47548904140) completed both the browser smoke tests and deployment. English OCR recognition is tested with a synthetic image-only PDF. French model support is included, but dedicated French recognition accuracy tests, exact 50 MiB conversion, full batch-capacity and real-device Safari/iPhone tests remain outstanding.

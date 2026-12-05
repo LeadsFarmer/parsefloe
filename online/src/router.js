@@ -1,5 +1,5 @@
 // Routing is deterministic and local. No AI API or external service is involved.
-export async function smartRoute({bytes,name,inspect,anydoc,liteparse,language,maxOcrPages=20,progress=()=>{}}){
+export async function smartRoute({bytes,name,inspect,anydoc,liteparse,docling,language,maxOcrPages=20,progress=()=>{}}){
   const pdf=new TextDecoder().decode(bytes.subarray(0,5))==='%PDF-';
   const attempts=[],warnings=[];
   const attempt=async(engine,fn)=>{
@@ -8,7 +8,14 @@ export async function smartRoute({bytes,name,inspect,anydoc,liteparse,language,m
     catch(e){attempts.push({engine,status:'failed'});throw e}
   };
   const finish=(result,selected,reason)=>({result,selected,routing:{mode:'auto',selected,reason,attempts,warnings}});
-  if(!pdf)return finish(await attempt('anydoc',()=>anydoc(bytes,name)),'anydoc','non_pdf_document');
+  if(!pdf){
+    try{return finish(await attempt('anydoc',()=>anydoc(bytes,name)),'anydoc','non_pdf_document')}
+    catch(e){
+      if(!docling||/encrypted|password/i.test(String(e?.message||e))||e?.code==='encrypted')throw e;
+      warnings.push('AnyDoc could not convert this document; attempting Docling.rs.');
+      return finish(await attempt('docling',()=>docling(bytes,name)),'docling','anydoc_failed_docling_fallback');
+    }
+  }
   let pages=null;
   try{progress('inspection');pages=await inspect(bytes);if(!Array.isArray(pages)||!pages.length)throw Error('No page metadata')}
   catch{pages=null;warnings.push('PDF inspection unavailable; using parser fallback.')}
@@ -37,6 +44,13 @@ export async function smartRoute({bytes,name,inspect,anydoc,liteparse,language,m
         try{return finish(await attempt('liteparse-ocr',()=>liteparse(bytes,true,language,pages)),'liteparse-ocr','anydoc_reported_ocr_required')}
         catch{warnings.push('OCR fallback failed; attempting native PDF text.')}
       }else warnings.push('OCR page limit exceeded; attempting native PDF text only.');
+    }
+    if(docling){
+      try{
+        const result=await attempt('docling',()=>docling(bytes,name));
+        warnings.push('AnyDoc could not convert this PDF; Docling.rs extracted its native text layer.');
+        return finish(result,'docling','anydoc_failed_docling_fallback');
+      }catch{warnings.push('Docling.rs fallback also failed.')}
     }
     warnings.push('AnyDoc could not convert this PDF; LiteParse was used as a fallback.');
     return finish(await attempt('liteparse',()=>liteparse(bytes,false,language,pages)),'liteparse','anydoc_failed_native_fallback');

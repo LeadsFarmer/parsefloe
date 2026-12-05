@@ -7,7 +7,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4173/parsefloe/online/';
 const origin=new URL(base).origin;
 const browser=await chromium.launch({headless:true});
 try{
-  const context=await browser.newContext({acceptDownloads:true});
+  const context=await browser.newContext({acceptDownloads:true,serviceWorkers:'block'});
   const unexpected=[];
   await context.route('**/*',async route=>{
     const req=route.request(), url=new URL(req.url());
@@ -60,6 +60,14 @@ try{
   assert.match(await convert(),/PARSEFLOE\s+LOCAL\s+OCR/i);
   await page.locator('#json-tab').click();const ocr=JSON.parse(await page.locator('#output').inputValue());
   assert.equal(ocr.ocr,true);assert.ok(ocr.ocrSucceeded>=1);assert.equal(ocr.ocrFailed,0);
+  // Real Docling browser bindings: native PDF and CSV, no remote model or upload.
+  await page.locator('#engine').selectOption('docling');
+  await page.locator('#file').setInputFiles({name:'docling.pdf',mimeType:'application/pdf',buffer:samplePdf()});
+  assert.match(await convert(),/ParseFloe\s+sample\s+document/i);
+  await page.locator('#json-tab').click();const docling=JSON.parse(await page.locator('#output').inputValue());
+  assert.equal(docling.engine,'Docling.rs');assert.equal(docling.routing.selected,'docling');assert.equal(docling.ocr,false);assert.ok(docling.document);
+  await page.locator('#file').setInputFiles({name:'docling.csv',mimeType:'text/csv',buffer:Buffer.from('name,quantity\nDoclingWidget,17\n')});
+  assert.match(await convert(),/DoclingWidget/);
   // Mixed batch: text PDF, CSV, scanned PDF, invalid file. Keep successful results when one fails.
   await page.locator('#engine').selectOption('auto');
   await page.locator('#file').setInputFiles([
@@ -87,5 +95,5 @@ try{
   assert.equal(await page.locator('#convert').isDisabled(),true);
   assert.deepEqual(unexpected,[],'Unexpected outbound requests');
   assert.deepEqual(errors,[],'Unhandled page errors');
-  console.log('Browser smoke tests passed: native PDF (both engines), CSV, actual image-only PDF OCR, >5 MiB conversion, JSON export, 50 MiB limit, Smart Router, mixed batch and ZIP, no outbound requests.');
+  console.log('Browser smoke tests passed: native PDF (both engines), CSV, actual image-only PDF OCR, >5 MiB conversion, JSON export, 50 MiB limit, Docling native PDF and CSV, Smart Router, mixed batch and ZIP, no outbound requests.');
 }finally{await browser.close()}

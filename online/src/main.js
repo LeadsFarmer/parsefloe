@@ -1,4 +1,5 @@
 import './style.css';
+import './pwa.js';
 import {sampleFile} from './sample.js';
 import {LARGE_FILE_BYTES,NATIVE_TIMEOUT_MS,OCR_TIMEOUT_MS,MAX_RESULT_BYTES} from './limits.js';
 import {makeOcrWorker,recognizeWords} from './ocr.js';
@@ -7,7 +8,7 @@ const $=id=>document.getElementById(id);
 const ui=Object.fromEntries(['drop','file','folder','selected','queue','batch-progress','sample','engine','ocr-language','ocr-options','convert','cancel','clear','status','details','text-tab','json-tab','output','download','download-all','copy','notice'].map(id=>[id,$(id)]));
 let items=[],activeIndex=-1,sequence=0,busy=false,view='text',cancelActive=null,retainedBytes=0,archiving=false;
 const mode=()=>ui.engine.value;
-if(location.hash==='#ocr')ui.engine.value='liteparse-ocr';else if(location.hash==='#liteparse')ui.engine.value='liteparse';else if(location.hash==='#anydoc')ui.engine.value='anydoc';
+if(location.hash==='#ocr')ui.engine.value='liteparse-ocr';else if(location.hash==='#liteparse')ui.engine.value='liteparse';else if(location.hash==='#anydoc')ui.engine.value='anydoc';else if(location.hash==='#docling')ui.engine.value='docling';
 const autoOrOcr=()=>mode()==='auto'||mode()==='liteparse-ocr';
 const current=()=>items[activeIndex];
 function status(message,state='idle'){ui.status.textContent=message;ui.status.dataset.state=state}
@@ -80,7 +81,7 @@ function convertOne(item,id,prefix,engine,language){
         worker=new Worker(new URL('./parser.worker.js',import.meta.url),{type:'module'});
         worker.onmessage=async({data})=>{
           if(!live())return;
-          if(data.kind==='routing'){status(prefix+'Smart Router: '+({'inspection':'inspecting PDF','anydoc':'AnyDoc','liteparse':'LiteParse','liteparse-ocr':'local OCR'}[data.engine]||data.engine)+'…','busy');return}
+          if(data.kind==='routing'){status(prefix+'Smart Router: '+({'inspection':'inspecting PDF','anydoc':'AnyDoc','docling':'Docling.rs','liteparse':'LiteParse','liteparse-ocr':'local OCR'}[data.engine]||data.engine)+'…','busy');return}
           if(data.kind==='ocr'){
             try{
               if(!ocrPromise)ocrPromise=makeOcrWorker(language,progress=>{if(live()&&progress.status)status(prefix+'Local OCR: '+progress.status+(Number.isFinite(progress.progress)?' '+Math.round(progress.progress*100)+'%':'')+'…','busy')}).then(w=>{if(!live()){void w.terminate().catch(()=>{});throw Error('Cancelled')}ocrWorker=w;return w});
