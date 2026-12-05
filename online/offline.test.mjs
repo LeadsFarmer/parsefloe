@@ -39,7 +39,7 @@ try{
   const xref=scanned.length;scanned=Buffer.concat([scanned,Buffer.from('xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n')]);
   assert.match(await convert('liteparse-ocr','offline-scan.pdf',scanned,'application/pdf'),/OFFLINE\s+PARSEFLOE\s+OCR/i);
   const keys=await page.evaluate(async()=>{const all=[];for(const k of await caches.keys())for(const r of await (await caches.open(k)).keys())all.push(r.url);return all});
-  assert.ok(keys.some(k=>k.endsWith('.wasm')));assert.ok(keys.some(k=>k.endsWith('eng.traineddata.gz')));
+  assert.ok(keys.some(k=>k.endsWith('.wasm')));assert.ok(keys.some(k=>k.endsWith('eng.traineddata.gz')));for(const code of ['ara','spa','chi_sim','hin','kor'])assert.ok(keys.some(k=>k.endsWith('/'+code+'.traineddata.gz')),code+' not cached');
   assert.ok(keys.every(k=>k.startsWith(base)&&!k.includes('offline-scan.pdf')&&!k.includes('offline.csv')));
   assert.deepEqual(errors,[]);
   console.log('Offline PWA smoke test passed: manifest, complete static pack, offline reload, native PDF, Docling CSV, engine comparison, English OCR and static-only cache.');

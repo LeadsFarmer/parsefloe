@@ -19,7 +19,7 @@ function message(type,onMessage,timeout=30000){
   });
 }
 function display(s){
-  if(s.ready){show('Offline ready — all four engines and OCR language assets are saved on this device.','ready');button.textContent='Verify offline pack'}
+  if(s.ready){show('Offline ready — all four engines and 17 OCR language models are saved on this device.','ready');button.textContent='Verify offline pack'}
   else{show('Offline pack: '+mib(s.bytes)+' / '+mib(s.total)+' saved. Download the remaining static assets before disconnecting.','partial');button.textContent='Download offline pack ('+mib(s.total-s.bytes)+')'}
 }
 async function refresh(){

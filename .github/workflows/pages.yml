@@ -19,6 +19,8 @@ jobs:
         working-directory: online
       - run: npm run build
         working-directory: online
+      - name: Install fonts for synthetic multilingual OCR fixtures
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk
       - run: npx playwright install --with-deps chromium
         working-directory: online
       - name: Assemble static site and test actual browser conversion

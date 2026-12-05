@@ -1,3 +1,4 @@
+import {normalizeOcrLanguage} from './ocr-languages.js';
 import {MAX_BYTES,MAX_MIB,MAX_NATIVE_PAGES,MAX_OCR_PAGES} from './limits.js';
 import {smartRoute} from './router.js';
 import {convertDocling} from './docling.js';
@@ -50,7 +51,7 @@ async function liteparse(bytes,ocr,language,inspection=null){
     const result=await parser.parse(bytes);
     const ocrPages=complexity.filter(x=>x.needsOcr).map(x=>x.pageNumber);
     if(typeof result.text!=='string'||!result.text.trim())fail(ocr?'No text was recognized. Try a clearer scan or another OCR language.':'No native PDF text found. Scanned pages require OCR.');
-    return {engine:'LiteParse',format:'pdf',ocr,complete:false,quality:ocr?(failed?'ocr_partial':attempted?'ocr_experimental':'native_text_only'):(ocrPages.length?'native_text_ocr_recommended':'native_text_only'),ocrPages,ocrAttempted:attempted,ocrSucceeded:succeeded,ocrFailed:failed,totalPagesInspected:complexity.length,text:result.text,pages:result.pages,complexity};
+    return {engine:'LiteParse',format:'pdf',ocr,ocrLanguage:ocr?language:null,complete:false,quality:ocr?(failed?'ocr_partial':attempted?'ocr_experimental':'native_text_only'):(ocrPages.length?'native_text_ocr_recommended':'native_text_only'),ocrPages,ocrAttempted:attempted,ocrSucceeded:succeeded,ocrFailed:failed,totalPagesInspected:complexity.length,text:result.text,pages:result.pages,complexity};
   }finally{if(typeof parser.free==='function')parser.free();}
 }
 self.onmessage=async({data})=>{
@@ -61,7 +62,7 @@ self.onmessage=async({data})=>{
   try{
     const bytes=new Uint8Array(data.buffer);
     if(!bytes.length||bytes.length>MAX_BYTES)fail('Choose a non-empty document of up to '+MAX_MIB+' MiB.');
-    const language=['eng','fra','eng+fra'].includes(data.language)?data.language:'eng';
+    const language=normalizeOcrLanguage(data.language);
     let selected=data.engine,result,routing,inspection=data.qualityContext??null;
     if(selected==='auto'){
       const routed=await smartRoute({bytes,name:data.name,inspect:inspectPdf,anydoc,liteparse,docling:convertDocling,language,assess:assessExtraction,maxOcrPages:MAX_OCR_PAGES,progress:engine=>self.postMessage({kind:'routing',engine})});
@@ -80,7 +81,8 @@ self.onmessage=async({data})=>{
     const detail=String(error?.message||error);
     const code=error?.code;
     let message='This document could not be converted. Try another supported file or parser.';
-    if(/No text was recognized/i.test(detail))message=detail;
+    if(/Unsupported OCR language/i.test(detail))message=detail;
+    else if(/No text was recognized/i.test(detail))message=detail;
     else if(code==='needsOcr'||/needs OCR|requires OCR|scanned pages|no native PDF text|No extractable text/i.test(detail))message='This document may contain scanned or image-only pages. Choose LiteParse + local OCR.';
     else if(code==='encrypted'||/encrypt|password/i.test(detail))message='The file is encrypted or password protected.';
     else if(/LiteParse requires|up to \d+ pages|non-empty document|Unable to inspect|automatic OCR could not finish/i.test(detail))message=detail;
