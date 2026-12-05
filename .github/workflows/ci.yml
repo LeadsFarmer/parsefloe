@@ -22,3 +22,24 @@ jobs:
         working-directory: liteparse-lab
       - run: npm run build
         working-directory: liteparse-lab
+      - name: Run real parser smoke test and benchmark
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler dev --local --port 8787 --var API_TOKEN:local-test-only > /tmp/anydoc.log 2>&1 &
+          a=$!
+          (cd liteparse-lab && exec npx wrangler dev --local --port 8789 --var API_TOKEN:local-test-only) > /tmp/liteparse.log 2>&1 &
+          b=$!
+          trap 'kill "$a" "$b" 2>/dev/null || true; cat /tmp/anydoc.log /tmp/liteparse.log' EXIT
+          for port in 8787 8789; do
+            for i in {1..30}; do
+              if curl -fsS "http://127.0.0.1:$port/health"; then break; fi
+              sleep 2
+            done
+            curl -fsS "http://127.0.0.1:$port/health"
+          done
+          BENCHMARK_OUTPUT=benchmark-results.json npm run benchmark
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parser-benchmark
+          path: benchmark-results.json

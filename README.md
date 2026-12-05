@@ -97,9 +97,20 @@ curl -fsS http://localhost:8789/parse \
 
 The experimental response includes native text, page information, complexity and OCR recommendations. OCR is disabled, extraction is marked incomplete, and a 50-page limit is configured. Do not treat the output as verified full-document extraction.
 
+## Try it with a reproducible sample
+
+Generate a synthetic PDF with no external downloads or customer data:
+
+```bash
+npm run sample:pdf
+```
+
+Start both local Workers as described above, then run `npm run benchmark` from the repository root. The script validates expected text, performs a warm-up and measures five sequential HTTP requests per engine. See [benchmark methodology](docs/benchmarks.md) and [CI runs](https://github.com/LeadsFarmer/parsefloe/actions) for actual results. This is a smoke benchmark, not a general performance claim.
+
 ## Roadmap
 
-- Reproducible benchmarks with synthetic or appropriately licensed PDF fixtures.
+- [x] Initial synthetic native-text PDF fixture and reproducible smoke benchmark.
+- [ ] Broader benchmarks with scanned, mixed-content and multi-page documents.
 - Better detection of scanned and mixed-content documents.
 - Explore lightweight OCR strategies within edge runtime limits.
 - Add integration tests for real documents and compare extraction quality and resource usage.
