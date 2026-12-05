@@ -1,10 +1,20 @@
-# ScaleMesh Document Engine
+# ParseFloe
 
-**Lightweight, self-hostable document parsing for edge runtimes.**
+![ParseFloe: documents in, structured text out](assets/parsefloe-banner.svg)
+
+[![CI](https://github.com/LeadsFarmer/parsefloe/actions/workflows/ci.yml/badge.svg)](https://github.com/LeadsFarmer/parsefloe/actions/workflows/ci.yml) ![MIT License](https://img.shields.io/badge/license-MIT-15803d) ![Status](https://img.shields.io/badge/status-experimental-f59e0b)
+
+**Documents in. Structured text out.**
+
+Lightweight, self-hostable document parsing for edge runtimes.
 
 An experimental open-source project exploring document-to-Markdown conversion and PDF text extraction on Cloudflare Workers using WebAssembly, without a dedicated document-processing server.
 
 Built by [ScaleMesh](https://scalemesh.org). Part of the [LeadsFarmer developer portfolio](https://github.com/LeadsFarmer).
+
+## Why ParseFloe?
+
+Document ingestion is a common bottleneck in RAG, knowledge bases and agent workflows. ParseFloe explores a small HTTP integration layer that lets developers reuse existing WebAssembly parsers on edge infrastructure, with explicit limitations and no separate parsing server.
 
 ## What is included
 
@@ -33,8 +43,8 @@ The main Worker uses an injectable parser interface, bearer-token authentication
 Requirements: Node.js 22, npm.
 
 ```bash
-git clone https://github.com/LeadsFarmer/scalemesh-document-engine-oss.git
-cd scalemesh-document-engine-oss
+git clone https://github.com/LeadsFarmer/parsefloe.git
+cd parsefloe
 npm install
 npm test
 npm run build
