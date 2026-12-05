@@ -6,7 +6,7 @@
 
 **Documents in. Structured text out.**
 
-Lightweight, self-hostable document parsing for edge runtimes.
+Private, multi-engine document conversion for browsers and self-hosted edge runtimes.
 
 An experimental open-source document converter for browsers and self-hosted Cloudflare Workers. Convert documents to Markdown, extract native PDF text and page metadata, or recognize scanned PDF text locally with WebAssembly — without a dedicated document-processing server.
 
@@ -37,9 +37,9 @@ See [browser architecture and local development](docs/online.md). The 50 MiB lim
 
 ## Smart Router and batch mode
 
-Auto mode routes non-PDFs to AnyDoc. PDFs are inspected with LiteParse: native PDFs prefer Markdown, scanned pages trigger local OCR when within the 20-page OCR cap, and parsing failures may fall back to LiteParse native text. Warnings and the selected engine are recorded in the JSON routing metadata. This is deterministic routing, not an external AI service or a guarantee of extraction quality.
+Auto mode routes non-PDFs to AnyDoc and inspects PDF pages with LiteParse. Readable native PDFs prefer Markdown; sparse text alone is not treated as sufficient evidence of a scan when the inspection metadata indicates readable text without image or garbling signals. Pages recommended for OCR trigger local recognition within the 20-page OCR cap. Parsing failures may fall back to LiteParse native text. If OCR cannot run, warnings indicate the possibility of incomplete output. The JSON `routing` object records the selected mode and engine, reason, attempts and warnings for successful conversions. This is deterministic routing, not an external AI service or a guarantee of extraction quality.
 
-Select up to 20 files or a supported folder (200 MiB total, 50 MiB per file). The browser processes them sequentially to limit concurrent memory use, keeps successful results when another file fails, and exports both text/Markdown and JSON with a manifest in a local ZIP. A 64 MiB retained-output memory budget limits large batches; split batches when necessary. Cancellation keeps completed results.
+Select up to 20 files or a supported folder (200 MiB total, 50 MiB per file). The browser processes them sequentially to limit concurrent memory use, keeps successful results when another file fails, and exports both text/Markdown and JSON with a manifest in a local ZIP. A 64 MiB estimated retained-output budget limits large batches; this is not a bound on total browser memory use. Cancellation keeps completed results. Choose a completed file to preview and download it individually, or use **Download all ZIP**. See the [usage, routing and ZIP format guide](docs/online.md).
 
 ## Deploy to Cloudflare
 
@@ -56,7 +56,7 @@ The Worker uses a public `workers.dev` URL by default; document processing requi
 
 ## Why ParseFloe?
 
-Document ingestion is a common bottleneck in RAG, knowledge bases and agent workflows. ParseFloe explores a small HTTP integration layer that lets developers reuse existing WebAssembly parsers on edge infrastructure, with explicit limitations and no separate parsing server.
+Document ingestion is a common bottleneck in RAG, knowledge bases and agent workflows. ParseFloe combines a deterministic parser router, a private browser workflow, a sequential batch queue and self-hosted HTTP integrations around existing WebAssembly engines. It exposes explicit limitations and requires no shared parsing server.
 
 ## What is included
 
@@ -94,7 +94,7 @@ cd parsefloe
 npm install
 npm test
 npm run build
-npx wrangler dev --local --port 8787 --var API_TOKEN:local-test-only
+npx wrangler dev --local --port 8787 --inspector-port 9229 --var API_TOKEN:local-test-only
 ```
 
 Use a document you have permission to process. The example token is for local development only.
@@ -131,7 +131,7 @@ If the parser reports a page requiring OCR, the Worker returns HTTP 422 with an 
 cd liteparse-lab
 npm install
 npm run build
-npx wrangler dev --local --port 8789 --var API_TOKEN:local-test-only
+npx wrangler dev --local --port 8789 --inspector-port 9230 --var API_TOKEN:local-test-only
 ```
 
 ```bash
@@ -155,7 +155,7 @@ Start both local Workers as described above, then run `npm run benchmark` from t
 
 ## Verification
 
-[Browser and Pages workflow](https://github.com/LeadsFarmer/parsefloe/actions/workflows/pages.yml) exercises actual PDF conversion with both engines, CSV conversion, English OCR on an image-only PDF, conversion of a PDF larger than 6 MiB, JSON export, rejection above 50 MiB and network request restrictions before deployment. French OCR models are available but French recognition accuracy, conversion at the full 50 MiB cap, and Safari/iPhone compatibility still need dedicated validation. See [Worker CI](https://github.com/LeadsFarmer/parsefloe/actions/workflows/ci.yml) for API tests and benchmarks.
+[Browser and Pages workflow](https://github.com/LeadsFarmer/parsefloe/actions/workflows/pages.yml) exercises actual PDF conversion with both engines, CSV conversion, English OCR on an image-only PDF, conversion of a PDF larger than 6 MiB, JSON export, rejection above 50 MiB, automatic selection for native and scanned PDFs, a mixed four-file batch (three successes and one empty-file rejection), duplicate-name-safe ZIP export with a manifest, and network request restrictions before deployment. The [December 5, 2026 browser run](https://github.com/LeadsFarmer/parsefloe/actions/runs/47548904140) and [Worker run](https://github.com/LeadsFarmer/parsefloe/actions/runs/47548904155) passed; Pages deployment also succeeded. French OCR models are available but French recognition accuracy, conversion at the full 50 MiB cap, and Safari/iPhone compatibility still need dedicated validation. See [Worker CI](https://github.com/LeadsFarmer/parsefloe/actions/workflows/ci.yml) for API tests and benchmarks.
 
 ## Roadmap
 
@@ -166,6 +166,8 @@ Start both local Workers as described above, then run `npm run benchmark` from t
 - [ ] Dedicated French OCR, full-limit file and Safari/iPhone tests.
 - [x] Smart Router and sequential batch processing with ZIP export.
 - [ ] Offline PWA and MCP integration.
+- [ ] Evaluate additional parsing engines, including Docling.rs, before integration.
+- [ ] Build extraction-quality scoring and multi-engine comparisons.
 - [ ] Broader benchmarks with scanned, mixed-content and multi-page documents.
 - Better detection of scanned and mixed-content documents.
 - [x] Experimental browser OCR with locally hosted Tesseract.js (English/French).
