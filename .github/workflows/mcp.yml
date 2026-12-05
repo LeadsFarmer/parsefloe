@@ -45,12 +45,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/parsefloe-package" release
           cd mcp
           npm pack --ignore-scripts --pack-destination ../release
-          tar -xzf ../release/parsefloe-mcp-0.2.0.tgz -C "$RUNNER_TEMP/parsefloe-package"
+          tar -xzf ../release/parsefloe-mcp-0.2.1.tgz -C "$RUNNER_TEMP/parsefloe-package"
           cp manifest.json "$RUNNER_TEMP/parsefloe-package/package/manifest.json"
           npx --yes @anthropic-ai/mcpb@2.1.2 validate "$RUNNER_TEMP/parsefloe-package/package/manifest.json"
-          npx --yes @anthropic-ai/mcpb@2.1.2 pack "$RUNNER_TEMP/parsefloe-package/package" ../release/parsefloe-mcp-0.2.0.mcpb
+          npx --yes @anthropic-ai/mcpb@2.1.2 pack "$RUNNER_TEMP/parsefloe-package/package" ../release/parsefloe-mcp-0.2.1.mcpb
           cd ..
-          (cd release && sha256sum parsefloe-mcp-0.2.0.tgz parsefloe-mcp-0.2.0.mcpb > SHA256SUMS)
+          (cd release && sha256sum parsefloe-mcp-0.2.1.tgz parsefloe-mcp-0.2.1.mcpb > SHA256SUMS)
       - name: Test packaged npm tarball and extracted desktop bundle offline
         run: |
           set -euo pipefail
@@ -58,12 +58,12 @@ jobs:
           export MCP_TEST_SERVER="$RUNNER_TEMP/parsefloe-package/package/src/server.js"
           (cd mcp && sudo -n --preserve-env=MCP_TEST_SERVER unshare -n -- "$NODE" --test test/mcp.test.mjs test/languages.test.mjs)
           mkdir -p "$RUNNER_TEMP/parsefloe-mcpb"
-          unzip -q release/parsefloe-mcp-0.2.0.mcpb -d "$RUNNER_TEMP/parsefloe-mcpb"
+          unzip -q release/parsefloe-mcp-0.2.1.mcpb -d "$RUNNER_TEMP/parsefloe-mcpb"
           export MCP_TEST_SERVER="$RUNNER_TEMP/parsefloe-mcpb/src/server.js"
           (cd mcp && sudo -n --preserve-env=MCP_TEST_SERVER unshare -n -- "$NODE" --test test/mcp.test.mjs test/languages.test.mjs)
       - uses: actions/upload-artifact@v4
         with:
-          name: parsefloe-mcp-0.2.0
+          name: parsefloe-mcp-0.2.1
           path: release/
   release:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -74,15 +74,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: parsefloe-mcp-0.2.0
+          name: parsefloe-mcp-0.2.1
           path: release/
       - name: Publish immutable experimental release if absent
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view mcp-v0.2.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view mcp-v0.2.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; never overwrite versioned assets."
           else
-            gh release create mcp-v0.2.0 release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "ParseFloe MCP v0.2.0" --notes "Experimental local read-only MCP with 17 local OCR languages. Node 22.12+. npm tarball and unsigned MCPB verified via actual stdio on Linux, including offline tests. No shared server. See mcp/README.md; desktop-host UI and other operating systems require further validation."
+            gh release create mcp-v0.2.1 release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "ParseFloe MCP v0.2.1" --notes "Experimental local read-only MCP with 17 local OCR languages. Node 22.12+. npm tarball and unsigned MCPB verified via actual stdio on Linux, including offline tests. No shared server. See mcp/README.md; desktop-host UI and other operating systems require further validation."
           fi

@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "parsefloe-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "display_name": "ParseFloe",
   "description": "Private local document conversion, 17-language OCR and quality checks for AI agents.",
   "author": {

@@ -1,6 +1,6 @@
 {
   "name": "parsefloe-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Local, read-only MCP for ParseFloe document conversion and OCR",
   "license": "MIT",
   "type": "module",
@@ -63,5 +63,6 @@
     "@tesseract.js-data/chi_tra": "1.0.0",
     "@tesseract.js-data/jpn": "1.0.0",
     "@tesseract.js-data/kor": "1.0.0"
-  }
+  },
+  "mcpName": "io.github.LeadsFarmer/parsefloe"
 }
