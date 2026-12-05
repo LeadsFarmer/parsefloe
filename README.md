@@ -56,7 +56,7 @@ ParseFloe Online supports English, French, Spanish, German, Italian, Portuguese,
 
 ## Multilingual OCR
 
-17 locally hosted OCR language models: English, French, Spanish, German, Italian, Portuguese, Dutch, Polish, Turkish, Arabic, Russian, Ukrainian, Hindi, Simplified Chinese, Traditional Chinese, Japanese and Korean. Choose one or two distinct languages (for example `ara+fra` in MCP). The browser downloads only models used during conversion; the optional full offline pack and local MCP v0.2.0 include all 17. See [language codes, tests and limitations](docs/ocr-languages.md). This is OCR language selection, not translation, automatic language detection or UI localization.
+17 locally hosted OCR language models: English, French, Spanish, German, Italian, Portuguese, Dutch, Polish, Turkish, Arabic, Russian, Ukrainian, Hindi, Simplified Chinese, Traditional Chinese, Japanese and Korean. Choose one or two distinct languages (for example `ara+fra` in MCP). The browser downloads only models used during conversion; the optional full offline pack and local MCP v0.2.1 include all 17. See [language codes, tests and limitations](docs/ocr-languages.md). This is OCR language selection, not translation, automatic language detection or UI localization.
 
 ## Local MCP for AI agents
 
@@ -71,13 +71,13 @@ Official registry ID: `io.github.LeadsFarmer/parsefloe`. The registry lists the 
 Install or launch the verified public npm release (Node.js >=22.12):
 
 ```bash
-npx -y parsefloe-mcp@0.2.0 --allow-dir /absolute/path/to/documents
+npx -y parsefloe-mcp@0.2.1 --allow-dir /absolute/path/to/documents
 ```
 
 For Codex CLI:
 
 ```bash
-codex mcp add parsefloe -- npx -y parsefloe-mcp@0.2.0 --allow-dir /absolute/path/to/documents
+codex mcp add parsefloe -- npx -y parsefloe-mcp@0.2.1 --allow-dir /absolute/path/to/documents
 ```
 
 Choose a dedicated local folder. The first npm installation needs internet access; the installed parsers and bundled OCR models run locally. See the [release and integrity details](mcp/README.md#install-a-tested-release).
