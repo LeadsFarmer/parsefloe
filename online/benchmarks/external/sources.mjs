@@ -5,12 +5,14 @@ import {tokens} from '../metrics.mjs';
 export const MAX_INPUT=10*1024*1024;
 const sha256=b=>createHash('sha256').update(b).digest('hex');
 export const gitBlobSha=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
-const manifest=JSON.parse(await readFile(new URL('./dp-bench-manifest.json',import.meta.url),'utf8'));
+const pilot=JSON.parse(await readFile(new URL('./dp-bench-manifest.json',import.meta.url),'utf8'));
+const holdout=JSON.parse(await readFile(new URL('./dp-bench-holdout.json',import.meta.url),'utf8'));
+export const manifestFor=split=>{if(split==='pilot')return pilot;if(split==='holdout')return holdout;throw Error('Unknown DP-Bench split')};
 export function verifyBlob(bytes,entry){
   if(bytes.length!==entry.bytes||gitBlobSha(bytes)!==entry.gitBlobSha)throw Error('Source integrity mismatch: '+entry.path);
   return bytes;
 }
-async function retrieve(entry){
+async function retrieve(entry,manifest){
   const url='https://raw.githubusercontent.com/opendataloader-project/opendataloader-bench/'+manifest.revision+'/'+entry.path;
   if(entry.bytes>MAX_INPUT)throw Error('Source exceeds input limit');
   for(let i=0;i<3;i++){
@@ -27,13 +29,13 @@ function fixture(id,bytes,reference,metadata={}){
   if(!tokens(reference).length)throw Error('Empty reference: '+id);
   return {id,bytes,reference,metadata:{...metadata,pdfSha256:sha256(bytes),referenceSha256:sha256(Buffer.from(reference)),bytes:bytes.length}};
 }
-export async function dpBench(){
-  const fixtures=[];
+export async function dpBench(split='pilot'){
+  const manifest=manifestFor(split),fixtures=[];
   for(const entry of manifest.sample){
-    const [pdf,reference]=await Promise.all([retrieve(entry.pdf),retrieve(entry.reference)]);
+    const [pdf,reference]=await Promise.all([retrieve(entry.pdf,manifest),retrieve(entry.reference,manifest)]);
     fixtures.push(fixture(entry.id,pdf,reference.toString('utf8'),{pdfPath:entry.pdf.path,referencePath:entry.reference.path}));
   }
-  return {source:{dataset:manifest.dataset,datasetSource:manifest.datasetSource,datasetLicense:manifest.datasetLicense,mirror:manifest.mirror,mirrorLicense:manifest.mirrorLicense,revision:manifest.revision,corpusSize:manifest.corpusSize,selection:manifest.selection,pilot:true},fixtures};
+  return {source:{dataset:manifest.dataset,datasetSource:manifest.datasetSource,datasetLicense:manifest.datasetLicense,mirror:manifest.mirror,mirrorLicense:manifest.mirrorLicense,revision:manifest.revision,corpusSize:manifest.corpusSize,selection:manifest.selection,split,pilot:split==='pilot'},fixtures};
 }
 // A local research-only adapter for image-derived PDFs. Does not download or redistribute OmniDocBench.
 const TEXT_CATEGORIES=new Set(['title','text_block','list_group','reference','figure_caption','figure_footnote','table_caption','table_footnote','equation_caption','equation_explanation','header','footer','page_number','page_footnote','code_txt','code_txt_caption']);

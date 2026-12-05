@@ -45,8 +45,8 @@ Every successful result displays a quality report and includes it in JSON. Choos
 | --- | --- |
 | Non-PDF document | AnyDoc, then Docling.rs if conversion fails |
 | Readable native PDF | AnyDoc Markdown preferred |
-| PDF with pages recommended for OCR, within the OCR cap | LiteParse + local Tesseract.js |
-| OCR recommendation on a PDF beyond the OCR cap, or OCR failure | Attempt LiteParse native extraction with a warning |
+| PDF with pages recommended for OCR, within the OCR cap | Try AnyDoc, then LiteParse + local Tesseract; select OCR only if native unavailable or the v2 preservation guard accepts it |
+| OCR recommendation on a PDF beyond the OCR cap, or OCR failure | Keep usable AnyDoc Markdown, else attempt LiteParse native extraction, with a warning |
 | AnyDoc PDF conversion failure | OCR fallback for an OCR-required error when eligible; otherwise Docling.rs native text, then LiteParse native extraction if necessary |
 
 PDF detection uses its byte signature. Inspection uses LiteParse's page complexity signals. A sparse-text-only recommendation does not trigger OCR when the metadata indicates readable native text without substantial image or garbling signals. This is a conservative heuristic, not a document-quality score. Encrypted or unreadable documents can still fail.
@@ -104,3 +104,5 @@ The previous [validated browser run on December 5, 2026](https://github.com/Lead
 The [Docling and PWA workflow](https://github.com/LeadsFarmer/parsefloe/actions/runs/47552879971) passed on December 5, 2026: four router unit tests, real Docling native PDF and CSV conversions, and a Chromium offline reload followed by native PDF conversion, Docling CSV conversion and English OCR while the network was disabled. The release's static offline pack contained 42 assets totaling 89.7 MiB uncompressed. The cache check verified static assets only. Real-device installation on Safari/iPhone, French OCR accuracy and maximum-size inputs still need dedicated validation. The [Worker CI](https://github.com/LeadsFarmer/parsefloe/actions/runs/47552880047) also passed; the Cloudflare Workers are unchanged.
 
 The automatic quality guard checks Docling.rs once when AnyDoc returns severe corruption indicators. The initial result is kept unless the alternate clears the severe issue and improves the heuristic by at least 15 points without an unresolved OCR flag. The memory budget covers all retained comparison variants.
+
+[Smart Router v2](router-v2.md) records bounded native-word and ordered-word retention checks in `routing.ocrGuard` when both native and OCR results are available. Compare engines can display the OCR alternative when automatic routing ran OCR but retained native text. Review warnings; a native selection does not prove scanned content was recovered.

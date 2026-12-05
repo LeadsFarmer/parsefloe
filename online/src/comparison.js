@@ -35,6 +35,8 @@ export async function compareDocument({run,isPdf,remaining,isActive}){
   const context=primary?.qualityReport?.evidence;
   const shared=context?.inspectedPages!=null?{inspectedPages:context.inspectedPages,ocrRecommendedPages:context.ocrRecommendedPages}:null;
   const requested=isPdf?['anydoc','docling','liteparse']:['anydoc','docling'];
+  // When auto ran OCR but preserved native, make the rejected alternative reviewable.
+  if(isPdf&&primary?.routing?.attempts?.some(a=>a.engine==='liteparse-ocr'))requested.push('liteparse-ocr');
   for(const id of requested){
     if(primary?.routing?.selected===id)continue;
     await attempt(id,shared);

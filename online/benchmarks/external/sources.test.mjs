@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {gitBlobSha,verifyBlob,omniReference,omniDocBench} from './sources.mjs';
+import {gitBlobSha,verifyBlob,omniReference,omniDocBench,manifestFor} from './sources.mjs';
 test('Git blob verification rejects altered source files',()=>{
   const b=Buffer.from('abc'),entry={bytes:3,gitBlobSha:gitBlobSha(b),path:'sample'};
   assert.equal(verifyBlob(b,entry),b);
@@ -13,4 +13,12 @@ test('OmniDoc text adapter respects order and ignored blocks',()=>{
 test('OmniDoc requires explicit local research acknowledgement and blocks CI',async()=>{
   await assert.rejects(omniDocBench({}),/Confirm authorized/);
   await assert.rejects(omniDocBench({CI:'true',OMNIDOC_RESEARCH_ACK:'1'}),/blocked in CI/);
+});
+
+test('holdout is fixed, disjoint, and uses the same pinned upstream revision',()=>{
+  const p=manifestFor('pilot'),h=manifestFor('holdout');
+  assert.equal(p.revision,h.revision);assert.equal(h.sample.length,20);
+  assert.equal(new Set(h.sample.map(x=>x.id)).size,20);
+  assert.equal(p.sample.some(x=>h.sample.some(y=>y.id===x.id)),false);
+  assert.deepEqual(h.sample.map(x=>Number(x.id.slice(-3))),Array.from({length:20},(_,i)=>(i+1)*10));
 });
