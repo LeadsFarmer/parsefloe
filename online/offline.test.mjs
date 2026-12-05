@@ -14,10 +14,18 @@ try{
   await page.locator('#offline-download').click();
   await page.waitForFunction(()=>['ready','error'].includes(document.querySelector('#offline-status').dataset.state),null,{timeout:300000});
   assert.equal(await page.locator('#offline-status').getAttribute('data-state'),'ready',await page.locator('#offline-status').innerText());
+  await page.locator('#ui-language').selectOption('fr');
   // A hard reload and new conversions with the browser context fully offline.
   await context.setOffline(true);
   await page.reload({waitUntil:'load'});
   await page.waitForFunction(()=>document.querySelector('#offline-status').dataset.state==='ready',null,{timeout:30000});
+  assert.equal(await page.locator('html').getAttribute('lang'),'fr');
+  assert.match(await page.locator('#offline-status').innerText(),/Mode hors ligne prêt/);
+  await page.locator('#ui-language').selectOption('ar');
+  assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+  assert.equal(await page.locator('#convert').innerText(),'حوّل محليًا');
+  await page.locator('#ui-language').selectOption('en');
+  assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
   async function convert(engine,name,buffer,mimeType){
     await page.locator('#engine').selectOption(engine);
     await page.locator('#file').setInputFiles({name,buffer,mimeType});

@@ -44,5 +44,15 @@ let sitemap=await readFile(join(root,'sitemap.xml'),'utf8');
 sitemap=sitemap.replace('</urlset>',generated.map(p=>'<url><loc>'+origin+p+'</loc></url>').join('')+'</urlset>');
 await writeFile(join(root,'sitemap.xml'),sitemap);
 // Verify every linked locale variant exists before upload.
-for(const lang of langs)for(const tool of tools)await access(join(root,pathFor(lang,tool),'index.html'));
+for(const lang of langs)for(const tool of tools){
+  const route=pathFor(lang,tool),file=join(root,route,'index.html');
+  await access(file);
+  const html=await readFile(file,'utf8');
+  if(!html.includes('<html lang="'+lang+'"')||!html.includes('<link rel="canonical" href="'+origin+route+'">'))throw Error('Missing language/canonical: '+route);
+  for(const other of langs)if(!html.includes('hreflang="'+other+'" href="'+origin+pathFor(other,tool)+'"'))throw Error('Missing reciprocal alternate: '+route+' '+other);
+  if(!html.includes('hreflang="x-default" href="'+origin+pathFor('en',tool)+'"')||!sitemap.includes('<loc>'+origin+route+'</loc>'))throw Error('Missing x-default or sitemap: '+route);
+  if(lang!=='en'){
+    if(!html.includes('dir="'+UI_LOCALES.find(l=>l.code===lang).dir+'"')||!html.includes('online/#lang='+lang))throw Error('Missing RTL or converter locale link: '+route);
+  }
+}
 console.log('LOCALIZED_SEO_PASS '+generated.length+' new localized static pages, reciprocal alternates, canonical URLs and sitemap.');
