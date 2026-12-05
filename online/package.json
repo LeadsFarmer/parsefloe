@@ -4,13 +4,17 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "node scripts/prepare-ocr-assets.mjs && vite build",
     "preview": "vite preview",
     "test": "node test.mjs"
   },
   "dependencies": {
     "@firecrawl/anydoc-wasm": "0.2.4",
-    "@llamaindex/liteparse-wasm": "2.21.5"
+    "@llamaindex/liteparse-wasm": "2.21.5",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/fra": "1.0.0"
   },
   "devDependencies": {
     "vite": "7.3.8",

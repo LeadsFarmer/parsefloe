@@ -16,7 +16,7 @@ Built by [ScaleMesh](https://scalemesh.org). Part of the [LeadsFarmer developer 
 
 [**Open the free browser converter →**](https://leadsfarmer.github.io/parsefloe/online/)
 
-Choose a file, convert it locally and download Markdown, text or JSON. AnyDoc and LiteParse run in a Web Worker; no server or account is required. The initial parser downloads come from the static site. OCR is not implemented, input is limited to 5 MiB, and extraction quality depends on the document and device.
+Choose a file, convert it locally and download Markdown, text or JSON. AnyDoc and LiteParse run in a Web Worker; no server or account is required. The initial parser downloads come from the static site. The browser accepts files up to 50 MiB. Experimental local OCR for scanned PDFs supports English and French (up to 20 pages), and extraction quality depends on the document and device. The Cloudflare Worker API remains limited to 5 MiB and has no OCR.
 
 See [browser architecture and local development](docs/online.md).
 
@@ -133,6 +133,7 @@ Start both local Workers as described above, then run `npm run benchmark` from t
 - [x] Initial synthetic native-text PDF fixture and reproducible smoke benchmark.
 - [ ] Broader benchmarks with scanned, mixed-content and multi-page documents.
 - Better detection of scanned and mixed-content documents.
+- [x] Experimental browser OCR with locally hosted Tesseract.js (English/French).
 - Explore lightweight OCR strategies within edge runtime limits.
 - Add integration tests for real documents and compare extraction quality and resource usage.
 - Harden deployment guidance, privacy and resource controls.
