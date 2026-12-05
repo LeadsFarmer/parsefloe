@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.leadsfarmer/parsefloe",
+  "name": "io.github.LeadsFarmer/parsefloe",
   "title": "ParseFloe",
   "description": "Local document parsing, 17-language OCR, quality checks and RAG chunks for AI agents.",
   "repository": {
