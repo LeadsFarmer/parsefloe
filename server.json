@@ -8,16 +8,46 @@
     "source": "github"
   },
   "websiteUrl": "https://leadsfarmer.github.io/parsefloe/online/",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/LeadsFarmer/parsefloe/releases/download/mcp-v0.2.0/parsefloe-mcp-0.2.0.mcpb",
-      "version": "0.2.0",
-      "fileSha256": "0cf8e5396b2c83a8085ef6ce89dc320f3a4ceb15fa4af5e39d5c37dd119ce648",
+      "identifier": "https://github.com/LeadsFarmer/parsefloe/releases/download/mcp-v0.2.1/parsefloe-mcp-0.2.1.mcpb",
+      "version": "0.2.1",
+      "fileSha256": "c9735e8e3e7da8ff4a7d5b0f2d9942b0dc0614d8a1191c31555cddb57dc3d351",
       "transport": {
         "type": "stdio"
       }
+    },
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "parsefloe-mcp",
+      "version": "0.2.1",
+      "fileSha256": "ecb7dec28167c86df8be4e57bde1b5fd41eafdcfc4c29a5c11215dd2d9f200df",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "npx",
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "--yes"
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "--allow-dir"
+        },
+        {
+          "type": "positional",
+          "valueHint": "directory",
+          "description": "An existing absolute local directory that ParseFloe may read.",
+          "isRequired": true,
+          "placeholder": "/absolute/path/to/documents"
+        }
+      ]
     }
   ]
 }
