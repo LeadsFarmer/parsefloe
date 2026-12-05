@@ -1,0 +1,3 @@
+# Replace with a unique random token (openssl rand -hex 32).
+# Never commit the actual secret or use the example value in production.
+API_TOKEN=REPLACE_WITH_RANDOM_TOKEN

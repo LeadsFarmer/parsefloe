@@ -21,7 +21,7 @@ export default {async fetch(req,env){
  if(path==='/health'&&req.method==='GET'){try{init();return json({ready:true,engine:'liteparse',version:'2.21.5',ocr:false});}catch{return json({ready:false},503);}}
  if(path!=='/parse')return json({error:'not_found'},404);
  if(req.method!=='POST')return json({error:'method_not_allowed'},405);
- if(!env.API_TOKEN)return json({error:'service_not_configured'},503);
+ if(!env.API_TOKEN||env.API_TOKEN==='REPLACE_WITH_RANDOM_TOKEN')return json({error:'service_not_configured'},503);
  if(!await auth(req,env.API_TOKEN))return json({error:'unauthorized'},401);
  let bytes;try{bytes=await bounded(req);}catch(e){return json({error:'invalid_or_oversized_body'},e instanceof RangeError?413:400);}
  if(!bytes.length)return json({error:'empty_document'},400);

@@ -3,3 +3,6 @@ node_modules/
 src/generated/
 .wrangler/
 dist/
+!.dev.vars.example
+.env*
+!.env.example

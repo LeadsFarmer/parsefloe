@@ -14,5 +14,12 @@
   "devDependencies": {
     "wrangler": "4.171.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "cloudflare": {
+    "bindings": {
+      "API_TOKEN": {
+        "description": "Generate a unique secret with `openssl rand -hex 32` and enter it here. Required for document processing. Do not use the example value."
+      }
+    }
+  }
 }

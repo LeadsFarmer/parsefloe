@@ -8,7 +8,8 @@
     "test": "node --test",
     "build": "npm run prepare:wasm && wrangler deploy --dry-run --outdir dist",
     "benchmark": "node scripts/benchmark.mjs",
-    "sample:pdf": "node scripts/sample-pdf.mjs"
+    "sample:pdf": "node scripts/sample-pdf.mjs",
+    "deploy": "npm run prepare:wasm && wrangler deploy"
   },
   "dependencies": {
     "@firecrawl/anydoc-wasm": "0.2.4"
@@ -16,5 +17,12 @@
   "devDependencies": {
     "wrangler": "^4.0.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "cloudflare": {
+    "bindings": {
+      "API_TOKEN": {
+        "description": "Generate a unique secret with `openssl rand -hex 32` and enter it here. Required for document processing. Do not use the example value."
+      }
+    }
+  }
 }

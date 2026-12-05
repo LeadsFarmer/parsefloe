@@ -12,6 +12,19 @@ An experimental open-source project exploring document-to-Markdown conversion an
 
 Built by [ScaleMesh](https://scalemesh.org). Part of the [LeadsFarmer developer portfolio](https://github.com/LeadsFarmer).
 
+## Deploy to Cloudflare
+
+Deploy either engine into your own Cloudflare account. The two Workers are independent.
+
+| Engine | Deploy |
+| --- | --- |
+| **AnyDoc** — document detection and Markdown conversion | [![Deploy AnyDoc to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/LeadsFarmer/parsefloe) |
+| **LiteParse** — PDF native-text extraction (OCR disabled) | [![Deploy LiteParse to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/LeadsFarmer/parsefloe/tree/main/liteparse-lab) |
+
+Cloudflare imports the selected public GitHub project, configures Workers Builds and deploys to your account. Set a unique runtime secret `API_TOKEN` during setup (generate it with `openssl rand -hex 32`). If the setup form does not configure the runtime secret, add it afterwards in the Worker dashboard. The example value is deliberately rejected by both engines.
+
+The Worker uses a public `workers.dev` URL by default; document processing requires the bearer token. See the [deployment guide](docs/deploy.md) for authentication checks, manual deployment and plan limitations.
+
 ## Why ParseFloe?
 
 Document ingestion is a common bottleneck in RAG, knowledge bases and agent workflows. ParseFloe explores a small HTTP integration layer that lets developers reuse existing WebAssembly parsers on edge infrastructure, with explicit limitations and no separate parsing server.
@@ -118,7 +131,7 @@ Start both local Workers as described above, then run `npm run benchmark` from t
 
 ## Security and deployment
 
-This is a research prototype, not a production-ready public document service. The example CI only runs unit tests and dry-run builds; it does not deploy. The Worker configurations disable public workers.dev and preview URLs. Set your own secret API token and access controls before any deployment. Do not upload confidential documents to shared environments.
+This is a research prototype, not a production-ready public document service. CI runs unit tests, dry-run builds and a local smoke benchmark; it does not deploy. The Worker configurations enable workers.dev for user-owned deployments and disable preview URLs. Parsing fails closed until a non-placeholder API_TOKEN is set. The public health endpoint does not expose document data. Consider Cloudflare Access or rate limits for additional protection. Do not upload confidential documents to shared environments.
 
 ## Contributing
 

@@ -9,3 +9,5 @@ test('parse with mocked engine',async()=>assert.equal((await (await app.fetch(re
 test('reject empty',async()=>assert.equal((await app.fetch(req('/parse',''),env)).status,400));
 test('reject oversized',async()=>assert.equal((await app.fetch(req('/parse',new Uint8Array(5*1024*1024+1)),env)).status,413));
 test('detect',async()=>assert.equal((await (await app.fetch(req('/detect','abc'),env)).json()).format,'pdf'));
+
+test('reject example deployment token',async()=>assert.equal((await app.fetch(req('/parse','abc','REPLACE_WITH_RANDOM_TOKEN'),{API_TOKEN:'REPLACE_WITH_RANDOM_TOKEN'})).status,503));
