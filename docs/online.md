@@ -107,4 +107,6 @@ The automatic quality guard checks Docling.rs once when AnyDoc returns severe co
 
 [Smart Router v2](router-v2.md) records bounded native-word and ordered-word retention checks in `routing.ocrGuard` when both native and OCR results are available. Compare engines can display the OCR alternative when automatic routing ran OCR but retained native text. Review warnings; a native selection does not prove scanned content was recovered.
 
-See the [multilingual OCR catalog](ocr-languages.md) for all 17 codes. The interface remains English. RTL and complex-script reading order and recognition quality vary; verify extracted text before relying on it.
+See the [multilingual OCR catalog](ocr-languages.md) for all 17 codes. The browser interface is available in eight languages, independently of the 17 OCR models. RTL and complex-script reading order and recognition quality vary; verify extracted text before relying on it.
+
+[Internationalization](i18n.md) documents the locale selector, preference persistence, Arabic RTL and static localized tool pages.

@@ -1,3 +1,4 @@
+import {t,currentLocale,initialPreset,translateStatus} from './i18n.js';
 import {OCR_LANGUAGES,normalizeOcrLanguage} from './ocr-languages.js';
 import './style.css';
 import './pwa.js';
@@ -27,14 +28,16 @@ function selectedLanguage(){
   return normalizeOcrLanguage([ui['ocr-language'].value,ui['ocr-secondary'].value].filter(Boolean).join('+'));
 }
 syncOcrSelection();
-if(location.hash==='#ocr')ui.engine.value='liteparse-ocr';else if(location.hash==='#liteparse')ui.engine.value='liteparse';else if(location.hash==='#anydoc')ui.engine.value='anydoc';else if(location.hash==='#docling')ui.engine.value='docling';else if(location.hash==='#compare')ui.engine.value='compare';
+if(initialPreset)ui.engine.value=initialPreset==='ocr'?'liteparse-ocr':initialPreset;
 const autoOrOcr=()=>['auto','compare','liteparse-ocr'].includes(mode());
 const current=()=>items[activeIndex];
-function status(message,state='idle'){ui.status.textContent=message;ui.status.dataset.state=state}
+let lastStatus='Choose a file to begin.';
+function status(message,state='idle'){lastStatus=message;ui.status.textContent=translateStatus(message);ui.status.dataset.state=state}
 function buttons(){
   const result=current()?.result;
   ui.convert.disabled=busy||archiving||!items.some(i=>i.file.size>0&&i.error!== 'invalid_input' && i.valid);
-  ui.convert.textContent=items.length>1?'Convert '+items.filter(i=>i.valid).length+' files locally':'Convert locally';
+  ui.convert.textContent=items.length>1?t('Convert {n} files locally',{n:items.filter(i=>i.valid).length}):t('Convert locally');
+  document.querySelector('#ui-language').disabled=busy||archiving;
   ui.cancel.hidden=!busy;ui.clear.disabled=archiving||(!items.length&&!busy);
   ui.engine.disabled=busy||archiving;ui.file.disabled=busy||archiving;ui.folder.disabled=busy||archiving;ui.sample.disabled=busy||archiving;
   ui['ocr-language'].disabled=busy||archiving;ui['ocr-secondary'].disabled=busy||archiving;ui['ocr-options'].hidden=!autoOrOcr();
@@ -48,19 +51,19 @@ function renderQuality(item){
   ui['quality-panel'].hidden=!report;
   ui['quality-flags'].replaceChildren();
   if(report){
-    ui['quality-score'].textContent=report.score+'/100 · '+({'high_risk':'High risk','review':'Review suggested','no_obvious_warning':'No obvious warning'}[report.level]||report.level);
+    ui['quality-score'].textContent=report.score+'/100 · '+t({'high_risk':'High risk','review':'Review suggested','no_obvious_warning':'No obvious warning'}[report.level]||report.level);
     ui['quality-meter'].value=report.score;ui['quality-meter'].dataset.level=report.level;
     const notices=report.flags.map(x=>x.message);
     if(!notices.length)notices.push('No obvious text corruption or repetition indicators in the sample.');
     if(report.evidence.inspectedPages===null)notices.push('Page coverage was not independently inspected.');
     if(report.metrics.sampled)notices.push('Long output: indicators use the beginning and end of the text.');
-    for(const message of notices){const li=document.createElement('li');li.textContent=message;ui['quality-flags'].append(li)}
+    for(const message of notices){const li=document.createElement('li');li.textContent=t(message);ui['quality-flags'].append(li)}
   }
   ui['comparison-panel'].hidden=!comparison;
   ui['comparison-rows'].replaceChildren();
   if(comparison){
     const recommended=comparison.candidates.find(c=>c.id===comparison.recommended);
-    ui['comparison-note'].textContent='Suggested: '+engineLabel(recommended?.engine||recommended?.id||comparison.recommended)+' · '+({'preserve_automatic_route':'keeping the automatic route; no stronger evidence for switching','fewer_severe_text_indicators':'fewer severe text indicators; review the output','automatic_route_failed_review_required':'automatic route failed; manually review the available outputs'}[comparison.reason]||'review the output')+'. Overlap is against the suggested result, not a reference document.';
+    ui['comparison-note'].textContent=t('Suggested:')+' '+engineLabel(recommended?.engine||recommended?.id||comparison.recommended)+' · '+t({'preserve_automatic_route':'keeping the automatic route; no stronger evidence for switching','fewer_severe_text_indicators':'fewer severe text indicators; review the output','automatic_route_failed_review_required':'automatic route failed; manually review the available outputs'}[comparison.reason]||'review the output')+'. '+t('Overlap is against the suggested result, not a reference document.');
     for(const c of comparison.candidates){
       const row=document.createElement('tr');row.dataset.candidate=c.id;
       const label=document.createElement('td');label.textContent=engineLabel(c.id)+(c.id==='auto'&&c.engine?' → '+engineLabel(c.engine):'')+(c.id===comparison.recommended?' ★':'');
@@ -69,28 +72,29 @@ function renderQuality(item){
       const agreement=document.createElement('td');agreement.textContent=c.agreement===null?'—':c.agreement+'%';
       const action=document.createElement('td');
       if(c.status==='done'){
-        const button=document.createElement('button');button.type='button';button.className='button secondary compare-pick';button.textContent=c.id===comparison.selected?'Selected':'View';button.disabled=busy||archiving||c.id===comparison.selected;button.onclick=()=>{if(busy||archiving)return;const variant=item.variants?.find(v=>v.id===c.id);if(!variant)return;item.result=variant.result;view='text';renderQueue();render()};action.append(button)
-      }else{action.textContent='Failed';action.title=c.error||'Conversion failed'}
+        const button=document.createElement('button');button.type='button';button.className='button secondary compare-pick';button.textContent=t(c.id===comparison.selected?'Selected':'View');button.disabled=busy||archiving||c.id===comparison.selected;button.onclick=()=>{if(busy||archiving)return;const variant=item.variants?.find(v=>v.id===c.id);if(!variant)return;item.result=variant.result;view='text';renderQueue();render()};action.append(button)
+      }else{action.textContent=t('Failed');action.title=t(c.error||'Conversion failed.')}
       row.append(label,score,time,agreement,action);ui['comparison-rows'].append(row);
     }
   }
 }
 function render(){
   const item=current(),result=item?.result;
-  ui.output.value=result?(view==='json'?result.json:result.text):'';
-  ui.details.textContent=result?item.name+' · '+result.engine+' · '+(result.format||'detected document')+' · '+result.text.length.toLocaleString()+' characters':item?item.name+' · '+item.state:'Your output will appear here.';
-  ui.notice.textContent=result?((result.routing?.mode==='auto'?'Smart Router selected '+result.routing.selected+'. ':'')+result.notice):item?.error||'';
+  ui.output.value=result?(view==='json'?result.json:result.text):'';ui.output.dir=view==='json'?'ltr':'auto';
+  ui.details.textContent=result?item.name+' · '+result.engine+' · '+(result.format||t('detected document'))+' · '+result.text.length.toLocaleString(currentLocale())+' '+t('characters'):item?item.name+' · '+t(item.state):t('Your output will appear here.');
+  ui.notice.textContent=result?([...(result.routing?.mode==='auto'?[t('Smart Router selected {engine}.',{engine:result.routing.selected})]:[]),...(result.routing?.warnings||[]).map(x=>t(x)),t(result.noticeMessage||result.notice)].join(' ')):translateStatus(item?.error||'');
   renderQuality(item);
   ui['text-tab'].setAttribute('aria-pressed',String(view==='text'));ui['json-tab'].setAttribute('aria-pressed',String(view==='json'));buttons();
 }
 const sizeLabel=n=>n>=1024*1024?(n/(1024*1024)).toFixed(1)+' MiB':(n/1024).toFixed(1)+' KiB';
+function renderSelection(){ui.selected.textContent=!items.length?t('No document selected'):items.length===1?items[0].name+' · '+sizeLabel(items[0].file.size):t('{n} files',{n:items.length})+' · '+sizeLabel(items.reduce((n,i)=>n+i.file.size,0));ui.selected.dir='auto'}
 function renderQueue(){
   ui.queue.replaceChildren();
   for(const item of items){
     const row=document.createElement('button');row.type='button';row.className='queue-item';row.dataset.state=item.state;row.dataset.index=String(item.id);row.setAttribute('aria-pressed',String(item.id===activeIndex));
     const name=document.createElement('span');name.className='queue-name';name.textContent=item.name;
-    const state=document.createElement('span');state.className='queue-state';state.textContent=item.state+(item.result?' · '+item.result.routing.selected:'');
-    row.append(name,state);row.title=item.error||item.name;row.onclick=()=>{activeIndex=item.id;view='text';renderQueue();render()};ui.queue.append(row);
+    const state=document.createElement('span');state.className='queue-state';state.textContent=t(item.state)+(item.result?' · '+item.result.routing.selected:'');
+    row.append(name,state);row.title=item.error?translateStatus(item.error):item.name;name.dir='auto';row.onclick=()=>{activeIndex=item.id;view='text';renderQueue();render()};ui.queue.append(row);
   }
   ui.queue.hidden=items.length<2;
   const processed=items.filter(i=>['done','error','cancelled'].includes(i.state)).length;
@@ -108,11 +112,11 @@ function cancel(){
 function choose(input){
   cancel();items=[];activeIndex=-1;retainedBytes=0;view='text';
   try{items=validateSelection(input).map(i=>({...i,valid:i.state==='queued'}))}
-  catch(e){ui.file.value='';ui.folder.value='';ui.selected.textContent='No documents selected';status(e.message,'error');renderQueue();render();return}
-  if(!items.length){ui.selected.textContent='No document selected';status('Choose a file to begin.');renderQueue();render();return}
+  catch(e){ui.file.value='';ui.folder.value='';ui.selected.textContent=t('No documents selected');status(e.message,'error');renderQueue();render();return}
+  if(!items.length){ui.selected.textContent=t('No document selected');status('Choose a file to begin.');renderQueue();render();return}
   activeIndex=items.findIndex(i=>i.valid);if(activeIndex<0)activeIndex=0;
   const valid=items.filter(i=>i.valid);
-  ui.selected.textContent=items.length===1?items[0].name+' · '+sizeLabel(items[0].file.size):items.length+' files · '+sizeLabel(items.reduce((n,i)=>n+i.file.size,0));
+  renderSelection();
   status(!valid.length?items[0].error:valid.some(i=>i.file.size>LARGE_FILE_BYTES)?'Large files: a desktop browser is recommended. Files stay on this device.':valid.length<items.length?'Some files exceed the size limit or are empty. Valid files can still be converted.':'Ready. Your files stay on this device.',valid.length?'idle':'error');
   renderQueue();render();
 }
@@ -199,8 +203,17 @@ ui.download.addEventListener('click',()=>{
 ui['download-all'].addEventListener('click',async()=>{
   if(archiving||busy||!items.some(i=>i.result))return;
   archiving=true;buttons();try{const {zipSync}=await import('fflate');const bytes=zipSync(archiveEntries(items),{level:0});save(new Blob([bytes],{type:'application/zip'}),'parsefloe-results.zip')}
-  catch(e){ui.notice.textContent=e.message||'Unable to create ZIP. Download individual results.'}
+  catch(e){ui.notice.textContent=t(e.message||'Unable to create ZIP. Download individual results.')}
   finally{archiving=false;buttons()}
 });
-ui.copy.addEventListener('click',async()=>{if(!current()?.result)return;try{await navigator.clipboard.writeText(ui.output.value);ui.notice.textContent='Copied to clipboard.'}catch{ui.output.focus();ui.output.select();ui.notice.textContent='Text selected. Use your device’s Copy command.'}});
-buttons();
+ui.copy.addEventListener('click',async()=>{if(!current()?.result)return;try{await navigator.clipboard.writeText(ui.output.value);ui.notice.textContent=t('Copied to clipboard.')}catch{ui.output.focus();ui.output.select();ui.notice.textContent=t('Text selected. Use your device’s Copy command.')}});
+function refreshOcrLabels(){
+  const tags={eng:'en',fra:'fr',spa:'es',deu:'de',ita:'it',por:'pt',nld:'nl',pol:'pl',tur:'tr',ara:'ar',rus:'ru',ukr:'uk',hin:'hi',chi_sim:'zh-Hans',chi_tra:'zh-Hant',jpn:'ja',kor:'ko'};
+  let names;try{names=new Intl.DisplayNames([currentLocale()],{type:'language'})}catch{}
+  for(const id of ['ocr-language','ocr-secondary'])for(const option of ui[id].options){
+    const item=OCR_LANGUAGES.find(x=>x.code===option.value);if(!item){option.textContent=t('None');continue}
+    const name=names?.of(tags[item.code])||item.label;option.textContent=name===item.native?name:name+' · '+item.native;
+  }
+}
+window.addEventListener('parsefloe:locale',()=>{refreshOcrLabels();renderSelection();renderQueue();render();status(lastStatus,ui.status.dataset.state)});
+refreshOcrLabels();buttons();

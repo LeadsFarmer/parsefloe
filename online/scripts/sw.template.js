@@ -32,7 +32,12 @@ self.addEventListener('activate',event=>{
 });
 self.addEventListener('fetch',event=>{
   const req=event.request,u=new URL(req.url);
+  // Locale/engine fragments are client state, never distinct cache keys.
+  // Normalize before testing the strictly allow-listed navigation and static assets.
+  u.hash='';
   if(req.method!=='GET'||u.origin!==root.origin||u.search)return;
+  // Locale/engine fragments identify client-side state, not distinct cached resources.
+  u.hash='';
   // Do not handle uploads, external URLs, arbitrary paths or unrelated GitHub Pages apps.
   const url=req.mode==='navigate'&&(u.href===root.href||u.href===index)?index:u.href;
   if(!paths.has(url))return;
