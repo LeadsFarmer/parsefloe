@@ -2,13 +2,13 @@
 
 ![ParseFloe: documents in, structured text out](assets/parsefloe-banner.svg)
 
-[![CI](https://github.com/LeadsFarmer/parsefloe/actions/workflows/ci.yml/badge.svg)](https://github.com/LeadsFarmer/parsefloe/actions/workflows/ci.yml) ![MIT License](https://img.shields.io/badge/license-MIT-15803d) ![Status](https://img.shields.io/badge/status-experimental-f59e0b)
+[![Workers CI](https://github.com/LeadsFarmer/parsefloe/actions/workflows/ci.yml/badge.svg)](https://github.com/LeadsFarmer/parsefloe/actions/workflows/ci.yml) [![Browser & Pages CI](https://github.com/LeadsFarmer/parsefloe/actions/workflows/pages.yml/badge.svg)](https://github.com/LeadsFarmer/parsefloe/actions/workflows/pages.yml) ![MIT License](https://img.shields.io/badge/license-MIT-15803d) ![Status](https://img.shields.io/badge/status-experimental-f59e0b)
 
 **Documents in. Structured text out.**
 
 Lightweight, self-hostable document parsing for edge runtimes.
 
-An experimental open-source project exploring document-to-Markdown conversion and PDF text extraction on Cloudflare Workers using WebAssembly, without a dedicated document-processing server.
+An experimental open-source document converter for browsers and self-hosted Cloudflare Workers. Convert documents to Markdown, extract native PDF text and page metadata, or recognize scanned PDF text locally with WebAssembly — without a dedicated document-processing server.
 
 Built by [ScaleMesh](https://scalemesh.org). Part of the [LeadsFarmer developer portfolio](https://github.com/LeadsFarmer).
 
@@ -18,7 +18,20 @@ Built by [ScaleMesh](https://scalemesh.org). Part of the [LeadsFarmer developer 
 
 Choose a file, convert it locally and download Markdown, text or JSON. AnyDoc and LiteParse run in a Web Worker; no server or account is required. The initial parser downloads come from the static site. The browser accepts files up to 50 MiB. Experimental local OCR for scanned PDFs supports English and French (up to 20 pages), and extraction quality depends on the document and device. The Cloudflare Worker API remains limited to 5 MiB and has no OCR.
 
-See [browser architecture and local development](docs/online.md).
+| Capability | ParseFloe Online | Self-hosted Workers |
+| --- | --- | --- |
+| Document input limit | 50 MiB | 5 MiB |
+| Document to Markdown | AnyDoc | AnyDoc |
+| PDF native text and JSON | LiteParse, up to 50 pages | LiteParse, up to 50 pages |
+| Scanned PDF OCR | Experimental Tesseract.js, English/French, up to 20 pages | Not implemented |
+| Account or API token | None | Own Cloudflare account and runtime API token |
+| Processing location | Your device | Your own Worker |
+
+**Privacy:** the browser downloads the parser runtime and language assets from the static site. Documents are processed on the user's device, not uploaded to a conversion service. No shared processing API is involved.
+
+**Free tools:** [PDF to Markdown](https://leadsfarmer.github.io/parsefloe/pdf-to-markdown/) · [Word to Markdown](https://leadsfarmer.github.io/parsefloe/word-to-markdown/) · [PDF to JSON](https://leadsfarmer.github.io/parsefloe/pdf-to-json/) · [Scanned PDF OCR](https://leadsfarmer.github.io/parsefloe/scanned-pdf-ocr/).
+
+See [browser architecture and local development](docs/online.md). The 50 MiB limit is an acceptance cap, not a guarantee of successful conversion on every device.
 
 ## Deploy to Cloudflare
 
@@ -42,22 +55,26 @@ Document ingestion is a common bottleneck in RAG, knowledge bases and agent work
 | Engine | Purpose | Status |
 | --- | --- | --- |
 | AnyDoc WASM | Detect document formats and convert documents into Markdown | Experimental |
-| LiteParse WASM | Extract native PDF text and inspect pages for potential OCR needs | Experimental, OCR disabled |
+| LiteParse WASM | Extract native PDF text and inspect pages for potential OCR needs | Experimental; OCR optional in browser, disabled on Workers |
+| Tesseract.js | Recognize text in scanned PDF page images | Experimental; browser only, English/French |
 
-This repository contains the Worker and browser integration layers, not a new parser implementation. The actual parsing is provided by [Firecrawl AnyDoc](https://www.npmjs.com/package/@firecrawl/anydoc-wasm) and [LlamaIndex LiteParse](https://www.npmjs.com/package/@llamaindex/liteparse-wasm). Their packages retain their own licenses.
+This repository contains the Worker and browser integration layers, not a new parser implementation. The actual parsing is provided by [Firecrawl AnyDoc](https://www.npmjs.com/package/@firecrawl/anydoc-wasm) and [LlamaIndex LiteParse](https://www.npmjs.com/package/@llamaindex/liteparse-wasm), with [Tesseract.js](https://github.com/naptha/tesseract.js) for local OCR. Their packages and models retain their own licenses.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  A[Raw document bytes] --> B[Authenticated Worker]
-  B --> C[Validate size and input]
-  C --> D[WASM parsing engine]
-  D --> E[JSON result]
-  D --> F[OCR required or parsing error]
+  A[Document] --> B[Browser Web Worker]
+  A --> C[Self-hosted Cloudflare Worker]
+  B --> D[AnyDoc / LiteParse WASM]
+  B --> E[Tesseract.js local OCR]
+  C --> F[AnyDoc / LiteParse WASM]
+  D --> G[Markdown / text / JSON]
+  E --> G
+  F --> H[Authenticated API response]
 ```
 
-The main Worker uses an injectable parser interface, bearer-token authentication, a streamed 5 MiB input limit, and JSON responses with caching disabled. The LiteParse experiment is a separate Worker with native-text extraction and per-page complexity inspection.
+The browser runs parsing in an isolated Web Worker with cancellation and a separate local OCR worker. The main Cloudflare Worker uses an injectable parser interface, bearer-token authentication, a streamed 5 MiB input limit, and JSON responses with caching disabled. The LiteParse experiment is a separate Worker with native-text extraction and per-page complexity inspection.
 
 ## Quick start: AnyDoc
 
@@ -128,9 +145,18 @@ npm run sample:pdf
 
 Start both local Workers as described above, then run `npm run benchmark` from the repository root. The script validates expected text, performs a warm-up and measures five sequential HTTP requests per engine. See [benchmark methodology](docs/benchmarks.md) and [CI runs](https://github.com/LeadsFarmer/parsefloe/actions) for actual results. This is a smoke benchmark, not a general performance claim.
 
+## Verification
+
+[Browser and Pages workflow](https://github.com/LeadsFarmer/parsefloe/actions/workflows/pages.yml) exercises actual PDF conversion with both engines, CSV conversion, English OCR on an image-only PDF, conversion of a PDF larger than 6 MiB, JSON export, rejection above 50 MiB and network request restrictions before deployment. French OCR models are available but French recognition accuracy, conversion at the full 50 MiB cap, and Safari/iPhone compatibility still need dedicated validation. See [Worker CI](https://github.com/LeadsFarmer/parsefloe/actions/workflows/ci.yml) for API tests and benchmarks.
+
 ## Roadmap
 
 - [x] Initial synthetic native-text PDF fixture and reproducible smoke benchmark.
+- [x] Public browser converter with locally hosted WASM engines and 50 MiB input cap.
+- [x] Cloudflare deployment buttons and self-hosting guide.
+- [x] English OCR smoke test on an image-only PDF.
+- [ ] Dedicated French OCR, full-limit file and Safari/iPhone tests.
+- [ ] Offline PWA, batch processing and MCP integration.
 - [ ] Broader benchmarks with scanned, mixed-content and multi-page documents.
 - Better detection of scanned and mixed-content documents.
 - [x] Experimental browser OCR with locally hosted Tesseract.js (English/French).
@@ -140,7 +166,7 @@ Start both local Workers as described above, then run `npm run benchmark` from t
 
 ## Security and deployment
 
-This is a research prototype, not a production-ready public document service. CI runs unit tests, dry-run builds and a local smoke benchmark; it does not deploy. The Worker configurations enable workers.dev for user-owned deployments and disable preview URLs. Parsing fails closed until a non-placeholder API_TOKEN is set. The public health endpoint does not expose document data. Consider Cloudflare Access or rate limits for additional protection. Do not upload confidential documents to shared environments.
+This is a research prototype, not a production-ready public document service. Worker CI runs unit tests, dry-run builds and a local smoke benchmark; it does not deploy Workers. The separate Pages workflow tests and publishes the static browser application. The Worker configurations enable workers.dev for user-owned deployments and disable preview URLs. Parsing fails closed until a non-placeholder API_TOKEN is set. The public health endpoint does not expose document data. Consider Cloudflare Access or rate limits for additional protection. Do not upload confidential documents to shared environments.
 
 ## Contributing
 
