@@ -1,0 +1,55 @@
+name: npm install — exact released ParseFloe MCP
+on:
+  push:
+    branches: ['test/npm-install-release-20261205']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+      - name: Fetch immutable tested release and verify digest
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 https://github.com/LeadsFarmer/parsefloe/releases/download/mcp-v0.2.0/parsefloe-mcp-0.2.0.tgz -o "$RUNNER_TEMP/parsefloe-mcp-0.2.0.tgz"
+          echo "0f830343ad818aa4beae80e6dd4ad98bc69d0d97d2f6f41a066bf10ae15eb5dc  $RUNNER_TEMP/parsefloe-mcp-0.2.0.tgz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/npm-smoke"
+          cd "$RUNNER_TEMP/npm-smoke"
+          printf '{"name":"parsefloe-npm-smoke","version":"1.0.0","private":true}\n' > package.json
+          npm install "$RUNNER_TEMP/parsefloe-mcp-0.2.0.tgz" --no-audit --no-fund --ignore-scripts --fetch-retries=1 --fetch-timeout=30000
+          test -x node_modules/.bin/parsefloe-mcp
+          node -e 'const p=require("./node_modules/parsefloe-mcp/package.json");if(p.name!=="parsefloe-mcp"||p.version!=="0.2.0")process.exit(1)'
+      - name: Confirm installed CLI exposes six tools without network
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/npm-smoke"
+          mkdir -p allowed
+          cat > smoke.mjs <<'EOF'
+          import assert from 'node:assert/strict';
+          import {spawn} from 'node:child_process';
+          import {createInterface} from 'node:readline';
+          import {resolve} from 'node:path';
+          const child=spawn(resolve('node_modules/.bin/parsefloe-mcp'),['--allow-dir',resolve('allowed')],{stdio:['pipe','pipe','inherit']});
+          const pending=new Map();
+          const timer=setTimeout(()=>{child.kill();process.exit(1)},30000);
+          createInterface({input:child.stdout}).on('line',line=>{try{const m=JSON.parse(line);pending.get(m.id)?.(m)}catch(e){console.error(e);child.kill();process.exit(1)}});
+          function rpc(id,method,params={}){return new Promise(resolve=>{pending.set(id,resolve);child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n')})}
+          try {
+            const init=await rpc(1,'initialize',{protocolVersion:'2024-11-05',capabilities:{},clientInfo:{name:'npm-install-smoke',version:'1.0.0'}});
+            assert.ok(init.result,JSON.stringify(init));
+            child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
+            const tools=await rpc(2,'tools/list');
+            assert.deepEqual(tools.result.tools.map(t=>t.name).sort(),['chunk_document','compare_engines','extract_quality','inspect_document','parse_batch','parse_document']);
+            console.log('NPM_INSTALL_CLI_PASS: exact release, six tools, explicit allowed directory, network isolated');
+          } finally {clearTimeout(timer);child.kill()}
+          EOF
+          sudo -n unshare -n -- "$(command -v node)" smoke.mjs
