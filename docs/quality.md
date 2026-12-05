@@ -33,3 +33,6 @@ The quality report and comparison summary are in the JSON export; the batch mani
 ## Verification
 
 Run the pure unit tests with `cd online && node --test quality.test.mjs router.test.mjs`, or inspect the Pages browser workflow for real PDF comparison, variant selection, exports and offline checks. The score is not calibrated; future benchmark work must compare extraction against a licensed ground-truth corpus.
+
+
+The [quality and comparison workflow](https://github.com/LeadsFarmer/parsefloe/actions/runs/47554640295) passed its build and browser test job on December 5, 2026: 11 router/quality unit tests, real native-PDF comparisons with AnyDoc, Docling.rs and LiteParse, alternative JSON download, batch manifest and network checks, and offline CSV comparison. The [Worker tests](https://github.com/LeadsFarmer/parsefloe/actions/runs/47554640335) also passed. These checks verify functionality, not the accuracy of the heuristic. The release's offline pack is 89.8 MiB uncompressed.

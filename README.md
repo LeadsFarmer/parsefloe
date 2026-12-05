@@ -170,6 +170,9 @@ Start both local Workers as described above, then run `npm run benchmark` from t
 
 The [Docling and PWA workflow](https://github.com/LeadsFarmer/parsefloe/actions/runs/47552879971) passed on December 5, 2026: four router unit tests, real Docling native PDF and CSV conversions, and a Chromium offline reload followed by native PDF conversion, Docling CSV conversion and English OCR while the network was disabled. The release's static offline pack contained 42 assets totaling 89.7 MiB uncompressed. The cache check verified static assets only. Real-device installation on Safari/iPhone, French OCR accuracy and maximum-size inputs still need dedicated validation. The [Worker CI](https://github.com/LeadsFarmer/parsefloe/actions/runs/47552880047) also passed; the Cloudflare Workers are unchanged.
 
+
+The [quality and comparison workflow](https://github.com/LeadsFarmer/parsefloe/actions/runs/47554640295) passed its build and browser test job on December 5, 2026: 11 router/quality unit tests, real native-PDF comparisons with AnyDoc, Docling.rs and LiteParse, alternative JSON download, batch manifest and network checks, and offline CSV comparison. The [Worker tests](https://github.com/LeadsFarmer/parsefloe/actions/runs/47554640335) also passed. These checks verify functionality, not the accuracy of the heuristic. The release's offline pack is 89.8 MiB uncompressed.
+
 ## Roadmap
 
 - [x] Initial synthetic native-text PDF fixture and reproducible smoke benchmark.
