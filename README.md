@@ -60,6 +60,10 @@ ParseFloe Online supports English, French, Spanish, German, Italian, Portuguese,
 
 ## Local MCP for AI agents
 
+[![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-Listed-168579)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LeadsFarmer%2Fparsefloe)
+
+Official registry ID: `io.github.LeadsFarmer/parsefloe`. The registry lists the tested local MCPB release, not a hosted endpoint.
+
 [ParseFloe MCP](mcp/README.md) is a local read-only stdio process for Claude Desktop, Codex and other compatible MCP hosts. It provides document conversion, inspection, heuristic quality, engine comparison, batch conversion and RAG chunks. All parsing runs on the user's own machine; the host may transmit extracted text to its configured AI provider. See the [installation and safety guide](mcp/README.md). No shared conversion server or API key.
 
 ## Deploy to Cloudflare
