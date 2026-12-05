@@ -10,3 +10,7 @@ dist/
 /.preview/
 /online/public/ocr-assets/
 /online/external-benchmark-output/
+/mcp/generated/
+/mcp/LICENSE
+/mcp/package-lock.json
+/mcp/release/

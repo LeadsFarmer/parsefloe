@@ -1,0 +1,50 @@
+{
+  "manifest_version": "0.3",
+  "name": "parsefloe-mcp",
+  "version": "0.1.0",
+  "display_name": "ParseFloe",
+  "description": "Private local document conversion, OCR and quality checks for AI agents.",
+  "author": {
+    "name": "ScaleMesh",
+    "url": "https://scalemesh.org"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LeadsFarmer/parsefloe"
+  },
+  "homepage": "https://leadsfarmer.github.io/parsefloe/",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "src/server.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/src/server.js",
+        "--allow-dir",
+        "${user_config.allowed_directory}"
+      ]
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.12.0"
+    }
+  },
+  "user_config": {
+    "allowed_directory": {
+      "type": "directory",
+      "title": "Allowed document directory",
+      "description": "Choose a dedicated local folder containing only documents you want the agent to read. ParseFloe cannot write files.",
+      "required": true
+    }
+  },
+  "tools_generated": true,
+  "keywords": [
+    "documents",
+    "pdf",
+    "ocr",
+    "markdown",
+    "local-first"
+  ]
+}
