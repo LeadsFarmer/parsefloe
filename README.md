@@ -159,6 +159,10 @@ The experimental response includes native text, page information, complexity and
 
 The browser benchmark evaluates the actual converter across AnyDoc, Docling.rs, LiteParse native, LiteParse + Tesseract, and Smart Router (five modes, four integrated engines). Seven original synthetic fixtures cover native multipage PDF, PDF tables, DOCX/CSV tables, English and French image-only PDFs and mixed native/scanned PDF. It measures normalized WER/CER, reference scores, row-content and Markdown pipe-row proxies, failures, and end-to-end latency over three measured trials per applicable case. Rankings are separate by document family; the synthetic corpus is not a universal accuracy or performance claim. The Pages workflow generates the report from measured results. See [benchmark methodology](docs/benchmarks.md).
 
+### Smart Router v2 validation
+
+[**Paired validation report**](https://leadsfarmer.github.io/parsefloe/benchmarks/router-v2/) — 120 conversions on two disjoint 20-page DP-Bench samples. On the fixed holdout: v2 90.55%, frozen v1 82.07%, AnyDoc 86.77% on our normalized reference-text metric. Four pages improved and none regressed vs v1; median latency 1,371 ms vs 1,181 ms. This is a bounded diagnostic, not official DP-Bench scoring. [Policy and full measurements](docs/router-v2.md).
+
 ### External reference benchmark
 
 [**Measured DP-Bench pilot →**](https://leadsfarmer.github.io/parsefloe/benchmarks/external/) · [Raw JSON](https://leadsfarmer.github.io/parsefloe/benchmarks/external/report.json). The first run completed 100/100 conversions across 20 fixed pages. AnyDoc scored 93.18%, Smart Router 92.42% on our normalized reference-text metric; automatic routing improved 8 pages, tied 11 and degraded 1. This is a subset diagnostic, not official DP-Bench NID/TEDS.
