@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.leadsfarmer/parsefloe",
+  "title": "ParseFloe",
+  "description": "Local document parsing, 17-language OCR, quality checks and RAG chunks for AI agents.",
+  "repository": {
+    "url": "https://github.com/LeadsFarmer/parsefloe",
+    "source": "github"
+  },
+  "websiteUrl": "https://leadsfarmer.github.io/parsefloe/online/",
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/LeadsFarmer/parsefloe/releases/download/mcp-v0.2.0/parsefloe-mcp-0.2.0.mcpb",
+      "version": "0.2.0",
+      "fileSha256": "0cf8e5396b2c83a8085ef6ce89dc320f3a4ceb15fa4af5e39d5c37dd119ce648",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

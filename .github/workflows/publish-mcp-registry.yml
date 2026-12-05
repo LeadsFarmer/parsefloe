@@ -1,0 +1,70 @@
+name: Publish ParseFloe to official MCP Registry
+on:
+  push:
+    branches: [main]
+    paths: ['server.json', '.github/workflows/publish-mcp-registry.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: parsefloe-mcp-registry
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the exact released MCPB and required folder permission
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -e '.name == "io.github.leadsfarmer/parsefloe" and .packages[0].registryType == "mcpb" and .packages[0].transport.type == "stdio"' server.json
+          url="$(jq -er '.packages[0].identifier' server.json)"
+          hash="$(jq -er '.packages[0].fileSha256' server.json)"
+          [[ "$url" == https://github.com/LeadsFarmer/parsefloe/releases/download/*/*.mcpb ]]
+          curl --fail --location --retry 3 "$url" -o "$RUNNER_TEMP/parsefloe.mcpb"
+          printf '%s  %s\n' "$hash" "$RUNNER_TEMP/parsefloe.mcpb" | sha256sum --check
+          unzip -p "$RUNNER_TEMP/parsefloe.mcpb" manifest.json | jq -e --arg version "$(jq -r '.version' server.json)" '.version == $version and .user_config.allowed_directory.required == true and .server.mcp_config.args[-2] == "--allow-dir" and .server.mcp_config.args[-1] == "${user_config.allowed_directory}"'
+      - name: Install pinned official publisher
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz -o "$RUNNER_TEMP/publisher.tar.gz"
+          echo "ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59  $RUNNER_TEMP/publisher.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/publisher.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+          "$RUNNER_TEMP/mcp-publisher" --help
+      - name: Validate metadata and publish with GitHub OIDC
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/mcp-publisher" validate
+          name="$(jq -r '.name' server.json)"
+          version="$(jq -r '.version' server.json)"
+          curl --fail --silent --show-error --get --data-urlencode "search=$name" https://registry.modelcontextprotocol.io/v0.1/servers > "$RUNNER_TEMP/list.json"
+          if jq -e --arg n "$name" --arg v "$version" 'any(.servers[]?; .server.name == $n and .server.version == $v)' "$RUNNER_TEMP/list.json" >/dev/null; then
+            echo "Version already exists; not overwriting."
+          else
+            "$RUNNER_TEMP/mcp-publisher" login github-oidc
+            "$RUNNER_TEMP/mcp-publisher" publish
+          fi
+      - name: Verify public registry entry
+        run: |
+          set -euo pipefail
+          name="$(jq -r '.name' server.json)"
+          version="$(jq -r '.version' server.json)"
+          hash="$(jq -r '.packages[0].fileSha256' server.json)"
+          for attempt in 1 2 3 4 5; do
+            curl --fail --silent --show-error --get --data-urlencode "search=$name" https://registry.modelcontextprotocol.io/v0.1/servers > "$RUNNER_TEMP/list.json"
+            if jq -e --arg n "$name" --arg v "$version" --arg h "$hash" '.servers[]? | select(.server.name == $n and .server.version == $v and any(.server.packages[]?; .fileSha256 == $h))' "$RUNNER_TEMP/list.json"; then
+              echo "Registry listing verified: $name $version"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Expected public registry entry not yet found"
+          exit 1
