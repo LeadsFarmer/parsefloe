@@ -134,7 +134,7 @@ jobs:
           set -euo pipefail
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$EXPECTED_DIGEST" =~ ^[a-f0-9]{64}$ ]]
-          file="release/parsefloe-mcp-$VERSION.tgz"
+          file="$GITHUB_WORKSPACE/release/parsefloe-mcp-$VERSION.tgz"
           printf '%s  %s\n' "$EXPECTED_DIGEST" "$file" | sha256sum --check
           npm publish "$file" --access public --ignore-scripts --provenance
       - name: Verify the publicly served tarball
