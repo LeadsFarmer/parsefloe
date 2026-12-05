@@ -1,15 +1,16 @@
 import './style.css';
 import './pwa.js';
 import {sampleFile} from './sample.js';
-import {LARGE_FILE_BYTES,NATIVE_TIMEOUT_MS,OCR_TIMEOUT_MS,MAX_RESULT_BYTES} from './limits.js';
+import {LARGE_FILE_BYTES,NATIVE_TIMEOUT_MS,OCR_TIMEOUT_MS,MAX_RESULT_BYTES,MAX_COMPARE_BYTES,MAX_COMPARE_FILES} from './limits.js';
+import {compareDocument} from './comparison.js';
 import {makeOcrWorker,recognizeWords} from './ocr.js';
 import {validateSelection,resultBytes,safeBase,archiveEntries} from './batch.js';
 const $=id=>document.getElementById(id);
-const ui=Object.fromEntries(['drop','file','folder','selected','queue','batch-progress','sample','engine','ocr-language','ocr-options','convert','cancel','clear','status','details','text-tab','json-tab','output','download','download-all','copy','notice'].map(id=>[id,$(id)]));
+const ui=Object.fromEntries(['drop','file','folder','selected','queue','batch-progress','sample','engine','ocr-language','ocr-options','convert','cancel','clear','status','details','text-tab','json-tab','output','download','download-all','copy','notice','quality-panel','quality-score','quality-meter','quality-flags','comparison-panel','comparison-rows','comparison-note'].map(id=>[id,$(id)]));
 let items=[],activeIndex=-1,sequence=0,busy=false,view='text',cancelActive=null,retainedBytes=0,archiving=false;
 const mode=()=>ui.engine.value;
-if(location.hash==='#ocr')ui.engine.value='liteparse-ocr';else if(location.hash==='#liteparse')ui.engine.value='liteparse';else if(location.hash==='#anydoc')ui.engine.value='anydoc';else if(location.hash==='#docling')ui.engine.value='docling';
-const autoOrOcr=()=>mode()==='auto'||mode()==='liteparse-ocr';
+if(location.hash==='#ocr')ui.engine.value='liteparse-ocr';else if(location.hash==='#liteparse')ui.engine.value='liteparse';else if(location.hash==='#anydoc')ui.engine.value='anydoc';else if(location.hash==='#docling')ui.engine.value='docling';else if(location.hash==='#compare')ui.engine.value='compare';
+const autoOrOcr=()=>['auto','compare','liteparse-ocr'].includes(mode());
 const current=()=>items[activeIndex];
 function status(message,state='idle'){ui.status.textContent=message;ui.status.dataset.state=state}
 function buttons(){
@@ -23,11 +24,45 @@ function buttons(){
   ui['download-all'].disabled=busy||archiving||!items.some(i=>i.result);ui['download-all'].hidden=items.length<2;
   ui['batch-progress'].hidden=items.length<2;
 }
+const engineLabel=id=>({'auto':'Smart Router','anydoc':'AnyDoc','docling':'Docling.rs','liteparse':'LiteParse','liteparse-ocr':'LiteParse + OCR'}[id]||id);
+function renderQuality(item){
+  const report=item?.result?.qualityReport,comparison=item?.result?.comparison;
+  ui['quality-panel'].hidden=!report;
+  ui['quality-flags'].replaceChildren();
+  if(report){
+    ui['quality-score'].textContent=report.score+'/100 · '+({'high_risk':'High risk','review':'Review suggested','no_obvious_warning':'No obvious warning'}[report.level]||report.level);
+    ui['quality-meter'].value=report.score;ui['quality-meter'].dataset.level=report.level;
+    const notices=report.flags.map(x=>x.message);
+    if(!notices.length)notices.push('No obvious text corruption or repetition indicators in the sample.');
+    if(report.evidence.inspectedPages===null)notices.push('Page coverage was not independently inspected.');
+    if(report.metrics.sampled)notices.push('Long output: indicators use the beginning and end of the text.');
+    for(const message of notices){const li=document.createElement('li');li.textContent=message;ui['quality-flags'].append(li)}
+  }
+  ui['comparison-panel'].hidden=!comparison;
+  ui['comparison-rows'].replaceChildren();
+  if(comparison){
+    const recommended=comparison.candidates.find(c=>c.id===comparison.recommended);
+    ui['comparison-note'].textContent='Suggested: '+engineLabel(recommended?.engine||recommended?.id||comparison.recommended)+' · '+({'preserve_automatic_route':'keeping the automatic route; no stronger evidence for switching','fewer_severe_text_indicators':'fewer severe text indicators; review the output','automatic_route_failed_review_required':'automatic route failed; manually review the available outputs'}[comparison.reason]||'review the output')+'. Overlap is against the suggested result, not a reference document.';
+    for(const c of comparison.candidates){
+      const row=document.createElement('tr');row.dataset.candidate=c.id;
+      const label=document.createElement('td');label.textContent=engineLabel(c.id)+(c.id==='auto'&&c.engine?' → '+engineLabel(c.engine):'')+(c.id===comparison.recommended?' ★':'');
+      const score=document.createElement('td');score.textContent=c.score===null?'—':String(c.score);
+      const time=document.createElement('td');time.textContent=(c.elapsedMs/1000).toFixed(2)+' s';
+      const agreement=document.createElement('td');agreement.textContent=c.agreement===null?'—':c.agreement+'%';
+      const action=document.createElement('td');
+      if(c.status==='done'){
+        const button=document.createElement('button');button.type='button';button.className='button secondary compare-pick';button.textContent=c.id===comparison.selected?'Selected':'View';button.disabled=busy||archiving||c.id===comparison.selected;button.onclick=()=>{if(busy||archiving)return;const variant=item.variants?.find(v=>v.id===c.id);if(!variant)return;item.result=variant.result;view='text';renderQueue();render()};action.append(button)
+      }else{action.textContent='Failed';action.title=c.error||'Conversion failed'}
+      row.append(label,score,time,agreement,action);ui['comparison-rows'].append(row);
+    }
+  }
+}
 function render(){
   const item=current(),result=item?.result;
   ui.output.value=result?(view==='json'?result.json:result.text):'';
   ui.details.textContent=result?item.name+' · '+result.engine+' · '+(result.format||'detected document')+' · '+result.text.length.toLocaleString()+' characters':item?item.name+' · '+item.state:'Your output will appear here.';
   ui.notice.textContent=result?((result.routing?.mode==='auto'?'Smart Router selected '+result.routing.selected+'. ':'')+result.notice):item?.error||'';
+  renderQuality(item);
   ui['text-tab'].setAttribute('aria-pressed',String(view==='text'));ui['json-tab'].setAttribute('aria-pressed',String(view==='json'));buttons();
 }
 const sizeLabel=n=>n>=1024*1024?(n/(1024*1024)).toFixed(1)+' MiB':(n/1024).toFixed(1)+' KiB';
@@ -45,7 +80,7 @@ function renderQueue(){
 }
 function clearResults(){
   retainedBytes=0;view='text';
-  for(const i of items){i.result=null;i.state=i.valid?'queued':'error';i.error=i.valid?null:'Choose a non-empty file of up to 50 MiB.'}
+  for(const i of items){i.result=null;i.variants=null;i.state=i.valid?'queued':'error';i.error=i.valid?null:'Choose a non-empty file of up to 50 MiB.'}
   renderQueue();render();
 }
 function cancel(){
@@ -63,7 +98,7 @@ function choose(input){
   status(!valid.length?items[0].error:valid.some(i=>i.file.size>LARGE_FILE_BYTES)?'Large files: a desktop browser is recommended. Files stay on this device.':valid.length<items.length?'Some files exceed the size limit or are empty. Valid files can still be converted.':'Ready. Your files stay on this device.',valid.length?'idle':'error');
   renderQueue();render();
 }
-function convertOne(item,id,prefix,engine,language){
+function convertOne(item,id,prefix,engine,language,qualityContext=null){
   return new Promise(resolve=>{
     let worker=null,ocrWorker=null,ocrPromise=null,timer=null,finished=false;
     const live=()=>!finished&&id===sequence;
@@ -94,7 +129,7 @@ function convertOne(item,id,prefix,engine,language){
           finish(data);
         };
         worker.onerror=()=>finish({ok:false,message:'The local parser could not start or ran out of resources. Try a smaller file.'});
-        worker.postMessage({buffer,name:item.file.name,engine,language},[buffer]);
+        worker.postMessage({buffer,name:item.file.name,engine,language,qualityContext},[buffer]);
       }catch{if(live())finish({ok:false,message:'Unable to read or process this file.'})}
     })();
   });
@@ -111,6 +146,7 @@ ui.cancel.addEventListener('click',()=>{cancel();status('Conversion cancelled. C
 for(const el of [ui.engine,ui['ocr-language']])el.addEventListener('change',()=>{clearResults();if(items.some(i=>i.valid))status('Ready. Choose Convert locally.');buttons()});
 ui.convert.addEventListener('click',async()=>{
   if(busy||archiving||!items.some(i=>i.valid))return;
+  if(mode()==='compare'&&(items.filter(i=>i.valid).length>MAX_COMPARE_FILES||items.some(i=>i.valid&&i.file.size>MAX_COMPARE_BYTES))){status('Compare engines supports up to 5 files of 10 MiB each. Use Smart Router for larger batches.','error');return}
   clearResults();busy=true;const id=++sequence,engine=mode(),language=ui['ocr-language'].value;
   const eligible=items.filter(i=>i.valid);buttons();
   for(const [index,item] of eligible.entries()){
@@ -118,9 +154,14 @@ ui.convert.addEventListener('click',async()=>{
     item.state='processing';activeIndex=item.id;view='text';renderQueue();render();
     const prefix=eligible.length>1?'File '+(index+1)+'/'+eligible.length+' · ':'';
     status(prefix+'Loading the local parser and converting…','busy');
-    const data=await convertOne(item,id,prefix,engine,language);
+    let data;
+    if(engine==='compare'){
+      const signature=await item.file.slice(0,5).text();if(id!==sequence)return;
+      data=await compareDocument({isPdf:signature==='%PDF-',remaining:MAX_RESULT_BYTES-retainedBytes,isActive:()=>id===sequence,run:(candidate,context)=>{status(prefix+'Comparing '+engineLabel(candidate)+'…','busy');return convertOne(item,id,prefix+'Compare · '+engineLabel(candidate)+' · ',candidate,language,context)}});
+    }else data=await convertOne(item,id,prefix,engine,language);
     if(id!==sequence)return;
-    if(data.ok&&retainedBytes+resultBytes(data)<=MAX_RESULT_BYTES){item.result=data;retainedBytes+=resultBytes(data);item.state='done'}
+    if(data.ok&&data.variants){item.variants=data.variants;item.result=data.variants.find(v=>v.id===data.selected).result;retainedBytes+=data.retainedBytes;item.state='done'}
+    else if(data.ok&&retainedBytes+resultBytes(data)<=MAX_RESULT_BYTES){item.result=data;retainedBytes+=resultBytes(data);item.state='done'}
     else{item.state='error';item.error=data.ok?'Batch output memory limit reached. Convert fewer files at a time.':data.message||'Conversion failed.'}
     renderQueue();render();
   }
@@ -135,7 +176,7 @@ ui['text-tab'].addEventListener('click',()=>{view='text';render()});ui['json-tab
 function save(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 ui.download.addEventListener('click',()=>{
   const item=current(),result=item?.result;if(!result)return;const ext=view==='json'?'json':result.extension;
-  save(new Blob([ui.output.value],{type:view==='json'?'application/json;charset=utf-8':'text/plain;charset=utf-8'}),safeBase(item.name)+'.'+ext);
+  save(new Blob([ui.output.value],{type:view==='json'?'application/json;charset=utf-8':'text/plain;charset=utf-8'}),safeBase(item.name)+(result.comparison?'-'+result.routing.selected:'')+'.'+ext);
 });
 ui['download-all'].addEventListener('click',async()=>{
   if(archiving||busy||!items.some(i=>i.result))return;

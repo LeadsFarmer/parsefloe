@@ -1,6 +1,7 @@
 import {MAX_BYTES,MAX_MIB,MAX_NATIVE_PAGES,MAX_OCR_PAGES} from './limits.js';
 import {smartRoute} from './router.js';
 import {convertDocling} from './docling.js';
+import {assessExtraction} from './quality.js';
 const hints=new Set(['pdf','doc','docx','ppt','pptx','xls','xlsx','odt','ods','odp','rtf','epub','csv']);
 let anydocInit,liteparseInit,ocrSequence=0;
 const pending=new Map();
@@ -61,10 +62,10 @@ self.onmessage=async({data})=>{
     const bytes=new Uint8Array(data.buffer);
     if(!bytes.length||bytes.length>MAX_BYTES)fail('Choose a non-empty document of up to '+MAX_MIB+' MiB.');
     const language=['eng','fra','eng+fra'].includes(data.language)?data.language:'eng';
-    let selected=data.engine,result,routing;
+    let selected=data.engine,result,routing,inspection=data.qualityContext??null;
     if(selected==='auto'){
-      const routed=await smartRoute({bytes,name:data.name,inspect:inspectPdf,anydoc,liteparse,docling:convertDocling,language,maxOcrPages:MAX_OCR_PAGES,progress:engine=>self.postMessage({kind:'routing',engine})});
-      ({selected,result,routing}=routed);
+      const routed=await smartRoute({bytes,name:data.name,inspect:inspectPdf,anydoc,liteparse,docling:convertDocling,language,assess:assessExtraction,maxOcrPages:MAX_OCR_PAGES,progress:engine=>self.postMessage({kind:'routing',engine})});
+      ({selected,result,routing,inspection}=routed);
     }else{
       result=selected==='anydoc'?await anydoc(bytes,data.name):selected==='docling'?await convertDocling(bytes,data.name):await liteparse(bytes,selected==='liteparse-ocr',language);
       routing={mode:'manual',selected,reason:'user_selected',attempts:[{engine:selected,status:'success'}],warnings:[]};
@@ -72,8 +73,9 @@ self.onmessage=async({data})=>{
     const markdown=selected==='anydoc'||selected==='docling',ocr=selected==='liteparse-ocr';
     const notice=selected==='docling'?'Docling.rs lightweight mode. PDF extraction uses the native text layer, without ML layout or OCR. Review the output.':markdown?'Review the extracted text. For scanned PDFs choose the local OCR mode.':ocr?(result.ocrFailed?'Some OCR pages failed. Review the partial output.':result.ocrAttempted?'Local OCR attempted on '+result.ocrAttempted+' page(s). Review the experimental output; completeness is not guaranteed.':'No OCR was required by the parser. Review the extracted text.'):(result.ocrPages.length?'OCR is recommended for '+result.ocrPages.length+' page(s). Choose the local OCR mode.':'Native text only; completeness is not guaranteed.');
     const text=markdown?result.markdown:result.text;
-    const json=JSON.stringify({...result,routing},null,2);
-    self.postMessage({ok:true,text,json,extension:markdown?'md':'txt',engine:result.engine,format:result.format,routing,notice:[...routing.warnings,notice].join(' ')});
+    const qualityReport=assessExtraction(result,inspection);
+    const json=JSON.stringify({...result,routing,qualityReport},null,2);
+    self.postMessage({ok:true,text,json,extension:markdown?'md':'txt',engine:result.engine,format:result.format,routing,qualityReport,notice:[...routing.warnings,notice].join(' ')});
   }catch(error){
     const detail=String(error?.message||error);
     const code=error?.code;

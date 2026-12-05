@@ -35,6 +35,10 @@ Open the URL printed by Vite. Choose Smart Router for automatic local routing, A
 
 Changing the engine or OCR language clears previous results, so export results before changing these settings. A new selection replaces the current batch.
 
+## Quality indicators and engine comparison
+
+Every successful result displays a quality report and includes it in JSON. Choose **Compare engines** for an optional multi-engine review (up to five files, 10 MiB each). The app runs engines sequentially, shows the score, duration and word overlap relative to the suggested output, and lets you select a variant for export. The batch ZIP includes the selected variants; alternate results can be downloaded individually. Read the [exact scoring rules](quality.md). The scores and overlap are not validated accuracy measures.
+
 ## Smart Router decisions
 
 | Input or inspection result | Route |
@@ -98,3 +102,5 @@ The previous [validated browser run on December 5, 2026](https://github.com/Lead
 ## Docling and offline verification
 
 The [Docling and PWA workflow](https://github.com/LeadsFarmer/parsefloe/actions/runs/47552879971) passed on December 5, 2026: four router unit tests, real Docling native PDF and CSV conversions, and a Chromium offline reload followed by native PDF conversion, Docling CSV conversion and English OCR while the network was disabled. The release's static offline pack contained 42 assets totaling 89.7 MiB uncompressed. The cache check verified static assets only. Real-device installation on Safari/iPhone, French OCR accuracy and maximum-size inputs still need dedicated validation. The [Worker CI](https://github.com/LeadsFarmer/parsefloe/actions/runs/47552880047) also passed; the Cloudflare Workers are unchanged.
+
+The automatic quality guard checks Docling.rs once when AnyDoc returns severe corruption indicators. The initial result is kept unless the alternate clears the severe issue and improves the heuristic by at least 15 points without an unresolved OCR flag. The memory budget covers all retained comparison variants.

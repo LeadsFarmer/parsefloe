@@ -46,6 +46,10 @@ Auto mode routes non-PDFs to AnyDoc (Docling.rs fallback) and inspects PDF pages
 
 Select up to 20 files or a supported folder (200 MiB total, 50 MiB per file). The browser processes them sequentially to limit concurrent memory use, keeps successful results when another file fails, and exports both text/Markdown and JSON with a manifest in a local ZIP. A 64 MiB estimated retained-output budget limits large batches; this is not a bound on total browser memory use. Cancellation keeps completed results. Choose a completed file to preview and download it individually, or use **Download all ZIP**. See the [usage, routing and ZIP format guide](docs/online.md).
 
+## Extraction quality indicators and Compare engines
+
+Every browser result now carries a versioned, reference-free quality report with corruption, repetition and available OCR-coverage indicators. Smart Router checks Docling.rs once when AnyDoc output contains severe text corruption. Choose **Compare engines** to inspect alternative results, timings and word overlap (up to five files, 10 MiB each), then select the output you want to export. The score is a heuristic, not measured accuracy. See the [rules and limitations](docs/quality.md).
+
 ## Deploy to Cloudflare
 
 Deploy either engine into your own Cloudflare account. The two Workers are independent.
@@ -178,7 +182,8 @@ The [Docling and PWA workflow](https://github.com/LeadsFarmer/parsefloe/actions/
 - [ ] MCP integration.
 - [x] Lightweight Docling.rs WASM converter as a manual engine and fallback, with PDF/CSV browser tests.
 - [ ] Evaluate Docling ML layout/table models separately; no advanced Docling OCR is shipped.
-- [ ] Build extraction-quality scoring and multi-engine comparisons.
+- [x] Reference-free extraction indicators, conservative quality guard and selectable multi-engine comparisons.
+- [ ] Evaluate and calibrate quality indicators against a licensed ground-truth corpus.
 - [ ] Broader benchmarks with scanned, mixed-content and multi-page documents.
 - Better detection of scanned and mixed-content documents.
 - [x] Experimental browser OCR with locally hosted Tesseract.js (English/French).

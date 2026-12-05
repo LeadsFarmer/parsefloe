@@ -28,6 +28,8 @@ try{
   }
   assert.match(await convert('auto','offline.pdf',samplePdf(),'application/pdf'),/ParseFloe\s+sample\s+document/i);
   assert.match(await convert('docling','offline.csv',Buffer.from('name,qty\nOfflineDocling,3\n'),'text/csv'),/OfflineDocling/);
+  assert.match(await convert('compare','offline-compare.csv',Buffer.from('name,qty\nCompareOffline,8\n'),'text/csv'),/CompareOffline/);
+  assert.equal(await page.locator('#comparison-panel').isVisible(),true);
   // Construct an image-only PDF entirely in the browser/test process.
   const jpg=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=1200;c.height=450;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black';g.font='bold 64px Arial';g.fillText('OFFLINE PARSEFLOE OCR',40,160);return c.toDataURL('image/jpeg',.95).split(',')[1]}),'base64');
   const stream='q 600 0 0 225 0 0 cm /Im0 Do Q\n';
@@ -40,5 +42,5 @@ try{
   assert.ok(keys.some(k=>k.endsWith('.wasm')));assert.ok(keys.some(k=>k.endsWith('eng.traineddata.gz')));
   assert.ok(keys.every(k=>k.startsWith(base)&&!k.includes('offline-scan.pdf')&&!k.includes('offline.csv')));
   assert.deepEqual(errors,[]);
-  console.log('Offline PWA smoke test passed: manifest, complete static pack, offline reload, native PDF, Docling CSV, English OCR and static-only cache.');
+  console.log('Offline PWA smoke test passed: manifest, complete static pack, offline reload, native PDF, Docling CSV, engine comparison, English OCR and static-only cache.');
 }finally{await browser.close()}

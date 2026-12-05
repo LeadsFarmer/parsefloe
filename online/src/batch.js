@@ -18,7 +18,7 @@ export function archiveEntries(items){
       entries[textName]=encode.encode(item.result.text);entries[jsonName]=encode.encode(item.result.json);
       bytes+=entries[textName].byteLength+entries[jsonName].byteLength;
       if(bytes>MAX_RESULT_BYTES)throw Error('Archive output is too large. Download individual results instead.');
-      row.engine=item.result.engine;row.routing=item.result.routing;row.files=[textName,jsonName];
+      row.engine=item.result.engine;row.routing=item.result.routing;row.qualityReport=item.result.qualityReport??null;if(item.result.comparison)row.comparison=item.result.comparison;row.files=[textName,jsonName];
     }
     manifest.push(row);
   }
