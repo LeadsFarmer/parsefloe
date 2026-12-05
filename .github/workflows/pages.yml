@@ -9,7 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,6 +39,12 @@ jobs:
           done
           curl -fsS http://127.0.0.1:4173/parsefloe/online/ >/dev/null
           (cd online && npm test)
+          (cd online && BENCHMARK_OUTPUT_DIR=../site/benchmarks npm run benchmark)
+      - name: Preserve browser benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: parsefloe-browser-benchmark
+          path: site/benchmarks/
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

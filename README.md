@@ -153,6 +153,12 @@ curl -fsS http://localhost:8789/parse \
 
 The experimental response includes native text, page information, complexity and OCR recommendations. OCR is disabled, extraction is marked incomplete, and a 50-page limit is configured. Do not treat the output as verified full-document extraction.
 
+## ParseFloe Benchmarks
+
+[**Browse the measured browser results →**](https://leadsfarmer.github.io/parsefloe/benchmarks/) · [Raw JSON](https://leadsfarmer.github.io/parsefloe/benchmarks/report.json) · [Download synthetic corpus](https://leadsfarmer.github.io/parsefloe/benchmarks/corpus.zip)
+
+The browser benchmark evaluates the actual converter across AnyDoc, Docling.rs, LiteParse native, LiteParse + Tesseract, and Smart Router (five modes, four integrated engines). Seven original synthetic fixtures cover native multipage PDF, PDF tables, DOCX/CSV tables, English and French image-only PDFs and mixed native/scanned PDF. It measures normalized WER/CER, reference scores, row-content and Markdown pipe-row proxies, failures, and end-to-end latency over three measured trials per applicable case. Rankings are separate by document family; the synthetic corpus is not a universal accuracy or performance claim. The Pages workflow generates the report from measured results. See [benchmark methodology](docs/benchmarks.md).
+
 ## Try it with a reproducible sample
 
 Generate a synthetic PDF with no external downloads or customer data:
@@ -186,7 +192,8 @@ The [quality and comparison workflow](https://github.com/LeadsFarmer/parsefloe/a
 - [x] Lightweight Docling.rs WASM converter as a manual engine and fallback, with PDF/CSV browser tests.
 - [ ] Evaluate Docling ML layout/table models separately; no advanced Docling OCR is shipped.
 - [x] Reference-free extraction indicators, conservative quality guard and selectable multi-engine comparisons.
-- [ ] Evaluate and calibrate quality indicators against a licensed ground-truth corpus.
+- [x] Reproducible synthetic ground-truth corpus and browser benchmark reports.
+- [ ] Evaluate and calibrate quality indicators against a broader licensed ground-truth corpus.
 - [ ] Broader benchmarks with scanned, mixed-content and multi-page documents.
 - Better detection of scanned and mixed-content documents.
 - [x] Experimental browser OCR with locally hosted Tesseract.js (English/French).
