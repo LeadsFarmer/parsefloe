@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/prepare-ocr-assets.mjs && vite build && node scripts/build-pwa.mjs",
     "preview": "vite preview",
-    "test": "node --test router.test.mjs ocr-languages.test.mjs ocr-guard.test.mjs quality.test.mjs benchmarks/metrics.test.mjs && node test.mjs && node offline.test.mjs && node multilingual.test.mjs",
+    "test": "node --test i18n.test.mjs router.test.mjs ocr-languages.test.mjs ocr-guard.test.mjs quality.test.mjs benchmarks/metrics.test.mjs && node test.mjs && node offline.test.mjs && node multilingual.test.mjs && node i18n-browser.test.mjs",
     "benchmark": "node benchmarks/run.mjs",
     "benchmark:external": "node benchmarks/external/run.mjs"
   },

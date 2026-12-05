@@ -76,7 +76,7 @@ self.onmessage=async({data})=>{
     const text=markdown?result.markdown:result.text;
     const qualityReport=assessExtraction(result,inspection);
     const json=JSON.stringify({...result,routing,qualityReport},null,2);
-    self.postMessage({ok:true,text,json,extension:markdown?'md':'txt',engine:result.engine,format:result.format,routing,qualityReport,notice:[...routing.warnings,notice].join(' ')});
+    self.postMessage({ok:true,text,json,extension:markdown?'md':'txt',engine:result.engine,format:result.format,routing,qualityReport,noticeMessage:notice,notice:[...routing.warnings,notice].join(' ')});
   }catch(error){
     const detail=String(error?.message||error);
     const code=error?.code;
