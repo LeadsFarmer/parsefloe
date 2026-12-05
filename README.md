@@ -60,6 +60,10 @@ ParseFloe Online supports English, French, Spanish, German, Italian, Portuguese,
 
 ## Local MCP for AI agents
 
+[![ParseFloe MCP server](https://glama.ai/mcp/servers/LeadsFarmer/parsefloe/badges/score.svg)](https://glama.ai/mcp/servers/LeadsFarmer/parsefloe)
+
+Browse the [Glama server listing](https://glama.ai/mcp/servers/LeadsFarmer/parsefloe) for available tools and its published quality indicators. You can also use [MCP Inspector](https://glama.ai/mcp/inspector) to explore MCP tool schemas. ParseFloe itself runs locally with an explicitly allowed document directory.
+
 [![npm version](https://img.shields.io/npm/v/parsefloe-mcp)](https://www.npmjs.com/package/parsefloe-mcp) [![npm downloads](https://img.shields.io/npm/dm/parsefloe-mcp)](https://www.npmjs.com/package/parsefloe-mcp)
 
 [![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-Listed-168579)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LeadsFarmer%2Fparsefloe)
