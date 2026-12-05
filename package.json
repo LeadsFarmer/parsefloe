@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "prepare:wasm": "node scripts/prepare-wasm.mjs",
-    "test": "node --test",
+    "test": "node --test test/*.test.js",
     "build": "npm run prepare:wasm && wrangler deploy --dry-run --outdir dist",
     "benchmark": "node scripts/benchmark.mjs",
     "sample:pdf": "node scripts/sample-pdf.mjs",
