@@ -1,0 +1,65 @@
+name: Smart Router v2 — independent validation
+on:
+  pull_request:
+    paths:
+      - 'online/src/**'
+      - 'online/ocr-guard.test.mjs'
+      - 'online/benchmarks/external/**'
+      - '.github/workflows/router-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        split: [pilot, holdout]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: LeadsFarmer/parsefloe
+          ref: 320990da9dfc33887861f75e5fdd1966730a0f43
+          path: .baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+        working-directory: online
+      - run: node --test router.test.mjs ocr-guard.test.mjs quality.test.mjs benchmarks/external/sources.test.mjs
+        working-directory: online
+      - run: npm run build
+        working-directory: online
+      - run: npm install --no-audit --no-fund && npm run build
+        working-directory: .baseline/online
+      - run: npx playwright install --with-deps chromium
+        working-directory: online
+      - name: Paired native, frozen v1 and v2 conversions
+        env:
+          EXTERNAL_SPLIT: ${{ matrix.split }}
+          BASELINE_TEST_URL: http://127.0.0.1:4173/parsefloe-v1/online/
+          BASELINE_COMMIT: 320990da9dfc33887861f75e5fdd1966730a0f43
+        run: |
+          set -euo pipefail
+          mkdir -p .preview/parsefloe/online .preview/parsefloe-v1/online
+          cp -a online/dist/. .preview/parsefloe/online/
+          cp -a .baseline/online/dist/. .preview/parsefloe-v1/online/
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory .preview >/tmp/router-validation.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/parsefloe/online/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/parsefloe-v1/online/ >/dev/null
+          (cd online && EXTERNAL_SOURCE=dp-bench npm run benchmark:external)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: router-validation-${{ matrix.split }}
+          path: online/external-benchmark-output/report.json

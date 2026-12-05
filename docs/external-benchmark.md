@@ -58,3 +58,7 @@ The adapter refuses CI execution and requires explicit acknowledgement. Its synt
 | Docling.rs | 82.41% | 20/20 | 17.59% | 13.98% | 227 ms |
 
 Smart Router improved 8 pages, tied 11, and degraded 1 compared with AnyDoc. OCR was selected on 10 pages. The largest regression (01030000000015) decreased from 91.52% to 49.55%. Further tuning must use a separate validation sample to avoid fitting the reported pilot.
+
+## Router v2 validation
+
+The [v2 protocol](router-v2.md) freezes the policy before evaluating a disjoint 20-page holdout (sorted positions 10, 20, …, 200). The paired workflow compares AnyDoc, the frozen v1 build and v2 on both splits, with one measured trial per mode/page. Results on the development pilot are not independent validation.
