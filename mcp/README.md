@@ -18,7 +18,32 @@ The last command starts the stdio process; an MCP host normally launches it inst
 
 ## Install a tested release
 
-See the [GitHub releases](https://github.com/LeadsFarmer/parsefloe/releases) for a versioned npm tarball and an MCPB desktop extension. Install the tarball locally with `npm install -g /path/to/parsefloe-mcp-0.2.0.tgz`, or point npx at the verified release asset URL. This package is not published to the public npm registry. The MCPB is unsigned and may be restricted by your host's extension policy.
+[![npm version](https://img.shields.io/npm/v/parsefloe-mcp)](https://www.npmjs.com/package/parsefloe-mcp) [![npm downloads](https://img.shields.io/npm/dm/parsefloe-mcp)](https://www.npmjs.com/package/parsefloe-mcp)
+
+The public [npm package](https://www.npmjs.com/package/parsefloe-mcp) is available without an npm account. Pin the version when configuring an MCP host:
+
+```bash
+npx -y parsefloe-mcp@0.2.0 --allow-dir /absolute/path/to/documents
+```
+
+For a compatible local host using the `mcpServers` configuration:
+
+```json
+{
+  "mcpServers": {
+    "parsefloe": {
+      "command": "npx",
+      "args": ["-y", "parsefloe-mcp@0.2.0", "--allow-dir", "/absolute/path/to/documents"]
+    }
+  }
+}
+```
+
+Use a dedicated local folder. The first installation downloads the package; document conversion and OCR run locally. Ensure Node.js and npx are on the host's PATH; some desktop hosts need an absolute executable path.
+
+The public npm v0.2.0 tarball matches the tested [GitHub release](https://github.com/LeadsFarmer/parsefloe/releases/tag/mcp-v0.2.0) byte for byte. SHA-256: `0f830343ad818aa4beae80e6dd4ad98bc69d0d97d2f6f41a066bf10ae15eb5dc`. [GitHub Actions npm installation and offline six-tool smoke test](https://github.com/LeadsFarmer/parsefloe/actions/runs/47575223274).
+
+Alternatively, install the downloaded GitHub tarball with `npm install -g /path/to/parsefloe-mcp-0.2.0.tgz`. The MCPB desktop bundle is unsigned and may be restricted by your host's extension policy. The [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LeadsFarmer%2Fparsefloe) currently lists the MCPB distribution.
 
 For Claude Desktop, import the MCPB (if your desktop version supports local extension installation), choose a dedicated documents folder, and approve the extension. Or configure the MCP server in your host with the explicit path to Node and the installed source entry point:
 
@@ -36,7 +61,7 @@ For Claude Desktop, import the MCPB (if your desktop version supports local exte
 For Codex CLI, a local stdio registration uses the host's MCP add command:
 
 ```bash
-codex mcp add parsefloe -- node /absolute/path/to/parsefloe/mcp/src/server.js --allow-dir /absolute/path/to/documents
+codex mcp add parsefloe -- npx -y parsefloe-mcp@0.2.0 --allow-dir /absolute/path/to/documents
 ```
 
 On Windows use absolute Windows paths and JSON escaping. Node must be available to the host. No remote web/mobile MCP endpoint is provided.

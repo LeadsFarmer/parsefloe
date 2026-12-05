@@ -60,11 +60,27 @@ ParseFloe Online supports English, French, Spanish, German, Italian, Portuguese,
 
 ## Local MCP for AI agents
 
+[![npm version](https://img.shields.io/npm/v/parsefloe-mcp)](https://www.npmjs.com/package/parsefloe-mcp) [![npm downloads](https://img.shields.io/npm/dm/parsefloe-mcp)](https://www.npmjs.com/package/parsefloe-mcp)
+
 [![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-Listed-168579)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LeadsFarmer%2Fparsefloe)
 
 Official registry ID: `io.github.LeadsFarmer/parsefloe`. The registry lists the tested local MCPB release, not a hosted endpoint.
 
 [ParseFloe MCP](mcp/README.md) is a local read-only stdio process for Claude Desktop, Codex and other compatible MCP hosts. It provides document conversion, inspection, heuristic quality, engine comparison, batch conversion and RAG chunks. All parsing runs on the user's own machine; the host may transmit extracted text to its configured AI provider. See the [installation and safety guide](mcp/README.md). No shared conversion server or API key.
+
+Install or launch the verified public npm release (Node.js >=22.12):
+
+```bash
+npx -y parsefloe-mcp@0.2.0 --allow-dir /absolute/path/to/documents
+```
+
+For Codex CLI:
+
+```bash
+codex mcp add parsefloe -- npx -y parsefloe-mcp@0.2.0 --allow-dir /absolute/path/to/documents
+```
+
+Choose a dedicated local folder. The first npm installation needs internet access; the installed parsers and bundled OCR models run locally. See the [release and integrity details](mcp/README.md#install-a-tested-release).
 
 ## Deploy to Cloudflare
 
