@@ -1,0 +1,63 @@
+name: Build and publish ParseFloe Online
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+        working-directory: online
+      - run: npm run build
+        working-directory: online
+      - run: npx playwright install --with-deps chromium
+        working-directory: online
+      - name: Assemble static site and test actual browser conversion
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site/online .preview/parsefloe
+          cp -a docs/. site/
+          cp -a online/dist/. site/online/
+          cp LICENSE site/online/LICENSE
+          cp -a site/. .preview/parsefloe/
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory .preview > /tmp/parsefloe-site.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/parsefloe-site.log' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/parsefloe/online/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/parsefloe/online/ >/dev/null
+          (cd online && npm test)
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: site
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: parsefloe-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy static site
+        id: deployment
+        uses: actions/deploy-pages@v4

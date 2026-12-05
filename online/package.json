@@ -1,0 +1,19 @@
+{
+  "name": "parsefloe-online",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@firecrawl/anydoc-wasm": "0.2.4",
+    "@llamaindex/liteparse-wasm": "2.21.5"
+  },
+  "devDependencies": {
+    "vite": "7.3.8",
+    "playwright": "1.65.2"
+  }
+}

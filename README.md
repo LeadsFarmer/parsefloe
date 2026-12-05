@@ -12,6 +12,14 @@ An experimental open-source project exploring document-to-Markdown conversion an
 
 Built by [ScaleMesh](https://scalemesh.org). Part of the [LeadsFarmer developer portfolio](https://github.com/LeadsFarmer).
 
+## Try ParseFloe Online
+
+[**Open the free browser converter →**](https://leadsfarmer.github.io/parsefloe/online/)
+
+Choose a file, convert it locally and download Markdown, text or JSON. AnyDoc and LiteParse run in a Web Worker; no server or account is required. The initial parser downloads come from the static site. OCR is not implemented, input is limited to 5 MiB, and extraction quality depends on the document and device.
+
+See [browser architecture and local development](docs/online.md).
+
 ## Deploy to Cloudflare
 
 Deploy either engine into your own Cloudflare account. The two Workers are independent.
@@ -36,7 +44,7 @@ Document ingestion is a common bottleneck in RAG, knowledge bases and agent work
 | AnyDoc WASM | Detect document formats and convert documents into Markdown | Experimental |
 | LiteParse WASM | Extract native PDF text and inspect pages for potential OCR needs | Experimental, OCR disabled |
 
-This repository contains the Worker integration layer, not a new parser implementation. The actual parsing is provided by [Firecrawl AnyDoc](https://www.npmjs.com/package/@firecrawl/anydoc-wasm) and [LlamaIndex LiteParse](https://www.npmjs.com/package/@llamaindex/liteparse-wasm). Their packages retain their own licenses.
+This repository contains the Worker and browser integration layers, not a new parser implementation. The actual parsing is provided by [Firecrawl AnyDoc](https://www.npmjs.com/package/@firecrawl/anydoc-wasm) and [LlamaIndex LiteParse](https://www.npmjs.com/package/@llamaindex/liteparse-wasm). Their packages retain their own licenses.
 
 ## Architecture
 
