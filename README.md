@@ -171,7 +171,21 @@ The experimental response includes native text, page information, complexity and
 
 The browser benchmark evaluates the actual converter across AnyDoc, Docling.rs, LiteParse native, LiteParse + Tesseract, and Smart Router (five modes, four integrated engines). Seven original synthetic fixtures cover native multipage PDF, PDF tables, DOCX/CSV tables, English and French image-only PDFs and mixed native/scanned PDF. It measures normalized WER/CER, reference scores, row-content and Markdown pipe-row proxies, failures, and end-to-end latency over three measured trials per applicable case. Rankings are separate by document family; the synthetic corpus is not a universal accuracy or performance claim. The Pages workflow generates the report from measured results. See [benchmark methodology](docs/benchmarks.md).
 
-### Smart Router v2 validation
+### Full DP-Bench corpus (200 pages, 600 attempts)
+
+[**Full evaluation and raw measurements →**](https://leadsfarmer.github.io/parsefloe/benchmarks/router-v2/#full-corpus) · [Raw JSON](docs/benchmarks/router-v2/full.json) · [Reproduction run](https://github.com/LeadsFarmer/parsefloe/actions/runs/47568749346).
+
+| Mode | Mean reference score | Completed | Median latency (descriptive) |
+| --- | ---: | ---: | ---: |
+| Smart Router v2 | **90.19%** | **200/200** | 949 ms |
+| AnyDoc alone | 87.36% | 197/200 | 232 ms |
+| Smart Router v1 | 85.66% | 200/200 | 819.5 ms |
+
+On the 197 pages completed by both AnyDoc and v2, mean normalized WER fell from 11.31% to 9.46% (16.32% relative reduction). On the 157 jointly successful pages among the 160 previously unevaluated pages, it fell by 14.29%. Across all 200 pages, v2 improved 59, tied 116 and degraded 25 reference scores versus AnyDoc, including failures scored zero. Versus frozen v1, mean WER fell 31.62%; 22 improved, 176 tied, 2 degraded.
+
+No router tuning during this evaluation. One measured trial per mode and page, 10 interleaved shards; pooled latency is descriptive across runners, not a controlled cross-runner speed claim. This is normalized reference-text scoring, not the official DP-Bench NID/TEDS leaderboard, and does not establish universal superiority. AnyDoc alone remains faster.
+
+### Smart Router v2 validation — initial 40 pages
 
 [**Paired validation report**](https://leadsfarmer.github.io/parsefloe/benchmarks/router-v2/) — 120 conversions on two disjoint 20-page DP-Bench samples. On the fixed holdout: v2 90.55%, frozen v1 82.07%, AnyDoc 86.77% on our normalized reference-text metric. Four pages improved and none regressed vs v1; median latency 1,371 ms vs 1,181 ms. This is a bounded diagnostic, not official DP-Bench scoring. [Policy and full measurements](docs/router-v2.md).
 
