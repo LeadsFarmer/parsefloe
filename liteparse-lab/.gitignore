@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.wrangler/
+liteparse.wasm
+.dev.vars*
