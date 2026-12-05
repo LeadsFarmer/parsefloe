@@ -1,0 +1,152 @@
+name: Publish verified MCP release to npm
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing GitHub MCP release version (e.g. 0.2.0)
+        required: true
+        type: string
+      publish:
+        description: Publish a new version to npm (false = verification only)
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parsefloe-npm-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      digest: ${{ steps.asset.outputs.digest }}
+      already_published: ${{ steps.asset.outputs.already_published }}
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Fetch and verify exact GitHub release
+        id: asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUEST_PUBLISH: ${{ inputs.publish }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          name="parsefloe-mcp-$VERSION.tgz"
+          mkdir -p release
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/mcp-v$VERSION" > release-info.json
+          jq -e --arg v "mcp-v$VERSION" '.tag_name == $v and .draft == false' release-info.json
+          hash="$(jq -er --arg n "$name" '.assets[] | select(.name == $n) | .digest | select(startswith("sha256:")) | sub("^sha256:";"")' release-info.json)"
+          [[ "$hash" =~ ^[a-f0-9]{64}$ ]]
+          curl --fail --location --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/mcp-v$VERSION/$name" -o "release/$name"
+          printf '%s  %s\n' "$hash" "release/$name" | sha256sum --check
+          tar -xOzf "release/$name" package/package.json > manifest.json
+          jq -e --arg v "$VERSION" '.name == "parsefloe-mcp" and .version == $v and .bin["parsefloe-mcp"] == "src/server.js"' manifest.json
+          if [[ "$REQUEST_PUBLISH" == true ]]; then
+            jq -e '.mcpName == "io.github.LeadsFarmer/parsefloe"' manifest.json
+          fi
+          status="$(curl --silent --show-error --output npm-info.json --write-out '%{http_code}' "https://registry.npmjs.org/parsefloe-mcp/$VERSION")"
+          case "$status" in
+            200)
+              curl --fail --location "https://registry.npmjs.org/parsefloe-mcp/-/$name" -o "$RUNNER_TEMP/npm-existing.tgz"
+              printf '%s  %s\n' "$hash" "$RUNNER_TEMP/npm-existing.tgz" | sha256sum --check
+              echo 'already_published=true' >> "$GITHUB_OUTPUT"
+              ;;
+            404) echo 'already_published=false' >> "$GITHUB_OUTPUT" ;;
+            *) echo "Unexpected registry status: $status"; exit 1 ;;
+          esac
+          echo "digest=$hash" >> "$GITHUB_OUTPUT"
+      - name: Install archive in isolated project
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/npm-smoke"
+          cd "$RUNNER_TEMP/npm-smoke"
+          printf '{"name":"parsefloe-npm-smoke","version":"1.0.0","private":true}\n' > package.json
+          npm install "$GITHUB_WORKSPACE/release/parsefloe-mcp-$VERSION.tgz" --no-audit --no-fund --ignore-scripts --fetch-retries=1 --fetch-timeout=30000
+          test -x node_modules/.bin/parsefloe-mcp
+          test "$(node_modules/.bin/parsefloe-mcp --version)" = "$VERSION"
+      - name: Test six local MCP tools with network disabled
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/npm-smoke"
+          mkdir -p allowed
+          cat > smoke.mjs <<'EOF'
+          import assert from 'node:assert/strict';
+          import {spawn} from 'node:child_process';
+          import {createInterface} from 'node:readline';
+          import {resolve} from 'node:path';
+          const child=spawn(resolve('node_modules/.bin/parsefloe-mcp'),['--allow-dir',resolve('allowed')],{stdio:['pipe','pipe','inherit']});
+          const pending=new Map();
+          const timer=setTimeout(()=>{child.kill();process.exit(1)},30000);
+          createInterface({input:child.stdout}).on('line',line=>{try{const m=JSON.parse(line);pending.get(m.id)?.(m)}catch(e){console.error(e);child.kill();process.exit(1)}});
+          function rpc(id,method,params={}){return new Promise(resolve=>{pending.set(id,resolve);child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n')})}
+          try {
+            const init=await rpc(1,'initialize',{protocolVersion:'2024-11-05',capabilities:{},clientInfo:{name:'npm-install-smoke',version:'1.0.0'}});
+            assert.ok(init.result,JSON.stringify(init));
+            child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
+            const tools=await rpc(2,'tools/list');
+            assert.deepEqual(tools.result.tools.map(t=>t.name).sort(),['chunk_document','compare_engines','extract_quality','inspect_document','parse_batch','parse_document']);
+            console.log('NPM_INSTALL_CLI_PASS: exact release, six tools, explicit allowed directory, network isolated');
+          } finally {clearTimeout(timer);child.kill()}
+          EOF
+          sudo -n unshare -n -- "$(command -v node)" smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-npm-tarball
+          path: release/*.tgz
+          if-no-files-found: error
+
+  publish:
+    if: inputs.publish && github.ref == 'refs/heads/main' && needs.verify.outputs.already_published == 'false'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ inputs.version }}
+      EXPECTED_DIGEST: ${{ needs.verify.outputs.digest }}
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-npm-tarball
+          path: release
+      - name: Publish verified archive with npm Trusted Publishing
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          file="release/parsefloe-mcp-$VERSION.tgz"
+          printf '%s  %s\n' "$EXPECTED_DIGEST" "$file" | sha256sum --check
+          npm publish "$file" --access public --ignore-scripts --provenance
+      - name: Verify the publicly served tarball
+        run: |
+          set -euo pipefail
+          file="$RUNNER_TEMP/npm-public.tgz"
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error --location "https://registry.npmjs.org/parsefloe-mcp/-/parsefloe-mcp-$VERSION.tgz" -o "$file"; then
+              printf '%s  %s\n' "$EXPECTED_DIGEST" "$file" | sha256sum --check
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'Publication accepted but public visibility not confirmed. Inspect registry before retrying.'
+          exit 1
