@@ -44,3 +44,17 @@ The adapter refuses CI execution and requires explicit acknowledgement. Its synt
 - Upstage, [DP-Bench: Document Parsing Benchmark](https://huggingface.co/datasets/upstage/dp-bench).
 - [OpenDataLoader Benchmark](https://github.com/opendataloader-project/opendataloader-bench), pinned revision `7af1d8f4d0c09f51ea1a5c6ba5f66e993286d109`.
 - Ouyang et al., [OmniDocBench](https://arxiv.org/abs/2412.07626), CVPR 2025.
+
+## First measured results (December 5, 2026)
+
+[Public report](https://leadsfarmer.github.io/parsefloe/benchmarks/external/) · [Metrics JSON](https://leadsfarmer.github.io/parsefloe/benchmarks/external/report.json) · [CI run](https://github.com/LeadsFarmer/parsefloe/actions/runs/47556973189).
+
+| Mode | Reference score | Completed | WER | CER | Median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AnyDoc | 93.18% | 20/20 | 6.82% | 5.35% | 244 ms |
+| Smart Router | 92.42% | 20/20 | 7.58% | 5.71% | 805 ms |
+| LiteParse + Tesseract | 84.30% | 20/20 | 15.70% | 12.45% | 851 ms |
+| LiteParse native | 83.60% | 20/20 | 16.40% | 13.35% | 361 ms |
+| Docling.rs | 82.41% | 20/20 | 17.59% | 13.98% | 227 ms |
+
+Smart Router improved 8 pages, tied 11, and degraded 1 compared with AnyDoc. OCR was selected on 10 pages. The largest regression (01030000000015) decreased from 91.52% to 49.55%. Further tuning must use a separate validation sample to avoid fitting the reported pilot.

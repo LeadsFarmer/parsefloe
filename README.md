@@ -161,6 +161,8 @@ The browser benchmark evaluates the actual converter across AnyDoc, Docling.rs, 
 
 ### External reference benchmark
 
+[**Measured DP-Bench pilot →**](https://leadsfarmer.github.io/parsefloe/benchmarks/external/) · [Raw JSON](https://leadsfarmer.github.io/parsefloe/benchmarks/external/report.json). The first run completed 100/100 conversions across 20 fixed pages. AnyDoc scored 93.18%, Smart Router 92.42% on our normalized reference-text metric; automatic routing improved 8 pages, tied 11 and degraded 1. This is a subset diagnostic, not official DP-Bench NID/TEDS.
+
 The [external corpus guide](docs/external-benchmark.md) documents a pinned 20-page DP-Bench pilot and a local-only OmniDocBench research adapter. The external pilot uses separate normalized text metrics, not official leaderboard scores. The restricted OmniDocBench data is never downloaded or run in CI.
 
 ## Try it with a reproducible sample
