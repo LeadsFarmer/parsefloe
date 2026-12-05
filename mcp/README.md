@@ -2,7 +2,7 @@
 
 ParseFloe MCP runs as a child process on your own computer using MCP stdio. No ParseFloe conversion server, HTTP listener, API key, account or remote inference is needed. The parser receives local bytes, not URLs. 17 OCR language models are shipped in the package. **Important:** your MCP host may send extracted text to its configured AI provider. Local conversion does not imply the entire agent conversation is offline.
 
-Node.js >=22.12. Experimental v0.2.0. Uses the same pinned WASM engines and shared Smart Router v2/Quality code as ParseFloe Online. Docling.rs is the lightweight text/declarative converter, not the advanced ML models.
+Node.js >=22.12. Experimental v0.2.1 in development; the published npm release is v0.2.0 until the next release completes. Uses the same pinned WASM engines and shared Smart Router v2/Quality code as ParseFloe Online. Docling.rs is the lightweight text/declarative converter, not the advanced ML models.
 
 ## Install from source
 
