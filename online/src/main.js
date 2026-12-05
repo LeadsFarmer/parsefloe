@@ -1,3 +1,4 @@
+import {OCR_LANGUAGES,normalizeOcrLanguage} from './ocr-languages.js';
 import './style.css';
 import './pwa.js';
 import {sampleFile} from './sample.js';
@@ -6,9 +7,26 @@ import {compareDocument} from './comparison.js';
 import {makeOcrWorker,recognizeWords} from './ocr.js';
 import {validateSelection,resultBytes,safeBase,archiveEntries} from './batch.js';
 const $=id=>document.getElementById(id);
-const ui=Object.fromEntries(['drop','file','folder','selected','queue','batch-progress','sample','engine','ocr-language','ocr-options','convert','cancel','clear','status','details','text-tab','json-tab','output','download','download-all','copy','notice','quality-panel','quality-score','quality-meter','quality-flags','comparison-panel','comparison-rows','comparison-note'].map(id=>[id,$(id)]));
+const ui=Object.fromEntries(['drop','file','folder','selected','queue','batch-progress','sample','engine','ocr-language','ocr-secondary','ocr-options','convert','cancel','clear','status','details','text-tab','json-tab','output','download','download-all','copy','notice','quality-panel','quality-score','quality-meter','quality-flags','comparison-panel','comparison-rows','comparison-note'].map(id=>[id,$(id)]));
 let items=[],activeIndex=-1,sequence=0,busy=false,view='text',cancelActive=null,retainedBytes=0,archiving=false;
 const mode=()=>ui.engine.value;
+for(const item of OCR_LANGUAGES){
+  const label=item.label===item.native?item.label:item.label+' · '+item.native;
+  for(const id of ['ocr-language','ocr-secondary']){
+    if(id==='ocr-language'&&item.code==='eng')continue;
+    ui[id].add(new Option(label,item.code));
+  }
+}
+function syncOcrSelection(){
+  const primary=ui['ocr-language'].value,secondary=ui['ocr-secondary'];
+  for(const option of secondary.options)option.disabled=option.value===primary;
+  if(secondary.value===primary)secondary.value='';
+}
+function selectedLanguage(){
+  syncOcrSelection();
+  return normalizeOcrLanguage([ui['ocr-language'].value,ui['ocr-secondary'].value].filter(Boolean).join('+'));
+}
+syncOcrSelection();
 if(location.hash==='#ocr')ui.engine.value='liteparse-ocr';else if(location.hash==='#liteparse')ui.engine.value='liteparse';else if(location.hash==='#anydoc')ui.engine.value='anydoc';else if(location.hash==='#docling')ui.engine.value='docling';else if(location.hash==='#compare')ui.engine.value='compare';
 const autoOrOcr=()=>['auto','compare','liteparse-ocr'].includes(mode());
 const current=()=>items[activeIndex];
@@ -19,7 +37,7 @@ function buttons(){
   ui.convert.textContent=items.length>1?'Convert '+items.filter(i=>i.valid).length+' files locally':'Convert locally';
   ui.cancel.hidden=!busy;ui.clear.disabled=archiving||(!items.length&&!busy);
   ui.engine.disabled=busy||archiving;ui.file.disabled=busy||archiving;ui.folder.disabled=busy||archiving;ui.sample.disabled=busy||archiving;
-  ui['ocr-language'].disabled=busy||archiving;ui['ocr-options'].hidden=!autoOrOcr();
+  ui['ocr-language'].disabled=busy||archiving;ui['ocr-secondary'].disabled=busy||archiving;ui['ocr-options'].hidden=!autoOrOcr();
   for(const id of ['text-tab','json-tab','download','copy'])ui[id].disabled=!result||busy||archiving;
   ui['download-all'].disabled=busy||archiving||!items.some(i=>i.result);ui['download-all'].hidden=items.length<2;
   ui['batch-progress'].hidden=items.length<2;
@@ -143,11 +161,11 @@ ui.drop.addEventListener('drop',e=>{e.preventDefault();ui.drop.classList.remove(
 window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
 ui.clear.addEventListener('click',()=>{ui.file.value='';ui.folder.value='';choose([])});
 ui.cancel.addEventListener('click',()=>{cancel();status('Conversion cancelled. Completed results are kept.','idle');renderQueue();render()});
-for(const el of [ui.engine,ui['ocr-language']])el.addEventListener('change',()=>{clearResults();if(items.some(i=>i.valid))status('Ready. Choose Convert locally.');buttons()});
+for(const el of [ui.engine,ui['ocr-language'],ui['ocr-secondary']])el.addEventListener('change',()=>{syncOcrSelection();clearResults();if(items.some(i=>i.valid))status('Ready. Choose Convert locally.');buttons()});
 ui.convert.addEventListener('click',async()=>{
   if(busy||archiving||!items.some(i=>i.valid))return;
   if(mode()==='compare'&&(items.filter(i=>i.valid).length>MAX_COMPARE_FILES||items.some(i=>i.valid&&i.file.size>MAX_COMPARE_BYTES))){status('Compare engines supports up to 5 files of 10 MiB each. Use Smart Router for larger batches.','error');return}
-  clearResults();busy=true;const id=++sequence,engine=mode(),language=ui['ocr-language'].value;
+  clearResults();busy=true;const id=++sequence,engine=mode(),language=selectedLanguage();
   const eligible=items.filter(i=>i.valid);buttons();
   for(const [index,item] of eligible.entries()){
     if(id!==sequence)return;

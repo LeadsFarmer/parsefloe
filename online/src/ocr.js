@@ -1,8 +1,9 @@
+import {normalizeOcrLanguage} from './ocr-languages.js';
 // OCR runtime and models are served from the same origin. Never send image bytes via HTTP.
 export async function makeOcrWorker(language,logger){
   const {createWorker}=await import('tesseract.js');
   const root=new URL('ocr-assets/',document.baseURI);
-  return createWorker(language.split('+'),1,{
+  return createWorker(normalizeOcrLanguage(language).split('+'),1,{
     workerPath:new URL('worker.min.js',root).href,
     corePath:new URL('core/',root).href.replace(/\/$/,''),
     langPath:new URL('lang/',root).href.replace(/\/$/,''),

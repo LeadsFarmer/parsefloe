@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/prepare-ocr-assets.mjs && vite build && node scripts/build-pwa.mjs",
     "preview": "vite preview",
-    "test": "node --test router.test.mjs ocr-guard.test.mjs quality.test.mjs benchmarks/metrics.test.mjs && node test.mjs && node offline.test.mjs",
+    "test": "node --test router.test.mjs ocr-languages.test.mjs ocr-guard.test.mjs quality.test.mjs benchmarks/metrics.test.mjs && node test.mjs && node offline.test.mjs && node multilingual.test.mjs",
     "benchmark": "node benchmarks/run.mjs",
     "benchmark:external": "node benchmarks/external/run.mjs"
   },
@@ -18,7 +18,22 @@
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/fra": "1.0.0",
     "fflate": "0.8.2",
-    "docling.rs-wasm": "2.3.0"
+    "docling.rs-wasm": "2.3.0",
+    "@tesseract.js-data/spa": "1.0.0",
+    "@tesseract.js-data/deu": "1.0.0",
+    "@tesseract.js-data/ita": "1.0.0",
+    "@tesseract.js-data/por": "1.0.0",
+    "@tesseract.js-data/nld": "1.0.0",
+    "@tesseract.js-data/pol": "1.0.0",
+    "@tesseract.js-data/tur": "1.0.0",
+    "@tesseract.js-data/ara": "1.0.0",
+    "@tesseract.js-data/rus": "1.0.0",
+    "@tesseract.js-data/ukr": "1.0.0",
+    "@tesseract.js-data/hin": "1.0.0",
+    "@tesseract.js-data/chi_sim": "1.0.0",
+    "@tesseract.js-data/chi_tra": "1.0.0",
+    "@tesseract.js-data/jpn": "1.0.0",
+    "@tesseract.js-data/kor": "1.0.0"
   },
   "devDependencies": {
     "vite": "7.3.8",

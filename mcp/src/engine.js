@@ -1,3 +1,4 @@
+import {normalizeOcrLanguage} from '../generated/ocr-languages.js';
 import {readFile,readdir} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -41,7 +42,7 @@ async function inspectPdf(bytes){
 async function makeOcr(language){
   const {createWorker}=await import('tesseract.js');
   const langPath=fileURLToPath(new URL('../generated/lang/',import.meta.url));
-  return createWorker(language.split('+'),1,{langPath,cacheMethod:'none',gzip:true,logger:()=>{}});
+  return createWorker(normalizeOcrLanguage(language).split('+'),1,{langPath,cacheMethod:'none',gzip:true,logger:()=>{}});
 }
 async function recognize(recognizer,image,width,height){
   if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1||width*height>30_000_000)throw Error('OCR raster exceeds local safety limit.');
@@ -70,7 +71,7 @@ async function liteparse(bytes,ocr,language,inspection=null){
     if(!Array.isArray(complexity)||!complexity.length||complexity.length>maxPages)throw Error('PDF page inspection failed or exceeded page limit');
     const result=await parser.parse(bytes);
     if(typeof result.text!=='string'||!result.text.trim())throw Error('No extractable text found. Scanned pages require OCR.');
-    return {engine:'LiteParse',format:'pdf',ocr,complete:false,text:result.text,complexity,ocrPages:complexity.filter(x=>x.needsOcr).map(x=>x.pageNumber),ocrAttempted:attempted,ocrSucceeded:succeeded,ocrFailed:failed,totalPagesInspected:complexity.length};
+    return {engine:'LiteParse',format:'pdf',ocr,ocrLanguage:ocr?language:null,complete:false,text:result.text,complexity,ocrPages:complexity.filter(x=>x.needsOcr).map(x=>x.pageNumber),ocrAttempted:attempted,ocrSucceeded:succeeded,ocrFailed:failed,totalPagesInspected:complexity.length};
   }finally{parser.free?.();if(recognizer)await recognizer.terminate().catch(()=>{})}
 }
 export const engineIds=['auto','anydoc','docling','liteparse','liteparse-ocr'];
@@ -84,11 +85,11 @@ async function parse(bytes,name,mode,language){
     routing={mode:'manual',selected:mode,reason:'user_selected',attempts:[{engine:mode,status:'success'}],warnings:[]};
   }
   const text=boundedText(result);
-  return {text,engine:result.engine,format:result.format,extension:typeof result.markdown==='string'?'md':'txt',complete:false,routing,qualityReport:assessExtraction(result,inspection)};
+  return {text,engine:result.engine,format:result.format,extension:typeof result.markdown==='string'?'md':'txt',ocrLanguage:result.ocrLanguage??null,complete:false,routing,qualityReport:assessExtraction(result,inspection)};
 }
 function safeFailure(e){const detail=String(e?.message||e);if(/encrypt|password/i.test(detail)||e?.code==='encrypted')return 'encrypted_document';if(/OCR|scanned|no extractable text/i.test(detail))return 'ocr_required_or_unavailable';if(/page limit|page inspection/i.test(detail))return 'page_limit_or_inspection_failed';if(/output.*limit/i.test(detail))return 'output_limit';return 'conversion_failed'}
 export async function perform({bytes,name,operation,engine='auto',language='eng'}){
-  bytes=new Uint8Array(bytes);
+  bytes=new Uint8Array(bytes);language=normalizeOcrLanguage(language);
   if(operation==='inspect'){
     anydocInit??=initWasm('@firecrawl/anydoc-wasm');const m=await anydocInit;
     const format=isPdf(bytes)?'pdf':m.formatFromBytes(bytes)||name.split('.').pop()?.toLowerCase()||null;

@@ -7,7 +7,7 @@ function stream(content,extra=''){
   return Buffer.concat([Buffer.from('<< /Length '+b.length+' '+extra+' >>\nstream\n'),b,Buffer.from('\nendstream')]);
 }
 // Every fixture is original synthetic content. No real records, fonts or external files.
-function makePdf(pages){
+export function makePdf(pages){
   const objects=[Buffer.from('<< /Type /Catalog /Pages 2 0 R >>'),null,Buffer.from('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')];
   const refs=[];
   const push=b=>{objects.push(Buffer.isBuffer(b)?b:Buffer.from(b));return objects.length};
@@ -48,7 +48,7 @@ function docx(paragraphs,rows){
   };
   return Buffer.from(zipSync(Object.fromEntries(Object.entries(entries).map(([k,v])=>[k,strToU8(v)])),{level:6,mtime:new Date('2020-01-01T00:00:00Z')}));
 }
-async function scan(page,lines){
+export async function scan(page,lines){
   const b64=await page.evaluate(lines=>{
     const c=document.createElement('canvas');c.width=1600;c.height=600;const g=c.getContext('2d');
     g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black';g.textBaseline='alphabetic';

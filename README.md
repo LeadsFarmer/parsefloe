@@ -16,7 +16,7 @@ Built by [ScaleMesh](https://scalemesh.org). Part of the [LeadsFarmer developer 
 
 [**Open the free browser converter →**](https://leadsfarmer.github.io/parsefloe/online/)
 
-Choose files or a folder, convert them locally with Smart Router (or a manual engine), and download Markdown, text, JSON or a ZIP archive. AnyDoc and LiteParse run in a Web Worker; no server or account is required. The initial parser downloads come from the static site. The browser accepts files up to 50 MiB. Experimental local OCR for scanned PDFs supports English and French (up to 20 pages), and extraction quality depends on the document and device. The Cloudflare Worker API remains limited to 5 MiB and has no OCR.
+Choose files or a folder, convert them locally with Smart Router (or a manual engine), and download Markdown, text, JSON or a ZIP archive. AnyDoc and LiteParse run in a Web Worker; no server or account is required. The initial parser downloads come from the static site. The browser accepts files up to 50 MiB. Experimental local OCR for scanned PDFs supports 17 languages and combinations of two (up to 20 pages), and extraction quality depends on the document and device. The Cloudflare Worker API remains limited to 5 MiB and has no OCR.
 
 | Capability | ParseFloe Online | Self-hosted Workers |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Choose files or a folder, convert them locally with Smart Router (or a manual en
 | Document to Markdown | AnyDoc or Docling.rs | AnyDoc |
 | Install / offline pack | PWA in supported browsers | Not applicable |
 | PDF native text and JSON | LiteParse, up to 50 pages | LiteParse, up to 50 pages |
-| Scanned PDF OCR | Experimental Tesseract.js, English/French, up to 20 pages | Not implemented |
+| Scanned PDF OCR | Experimental Tesseract.js, 17 languages, up to 20 pages | Not implemented |
 | Account or API token | None | Own Cloudflare account and runtime API token |
 | Processing location | Your device | Your own Worker |
 
@@ -49,6 +49,10 @@ Select up to 20 files or a supported folder (200 MiB total, 50 MiB per file). Th
 ## Extraction quality indicators and Compare engines
 
 Every browser result now carries a versioned, reference-free quality report with corruption, repetition and available OCR-coverage indicators. Smart Router checks Docling.rs once when AnyDoc output contains severe text corruption. Choose **Compare engines** to inspect alternative results, timings and word overlap (up to five files, 10 MiB each), then select the output you want to export. The score is a heuristic, not measured accuracy. See the [rules and limitations](docs/quality.md).
+
+## Multilingual OCR
+
+17 locally hosted OCR language models: English, French, Spanish, German, Italian, Portuguese, Dutch, Polish, Turkish, Arabic, Russian, Ukrainian, Hindi, Simplified Chinese, Traditional Chinese, Japanese and Korean. Choose one or two distinct languages (for example `ara+fra` in MCP). The browser downloads only models used during conversion; the optional full offline pack and local MCP v0.2.0 include all 17. See [language codes, tests and limitations](docs/ocr-languages.md). This is OCR language selection, not translation, automatic language detection or UI localization.
 
 ## Local MCP for AI agents
 
@@ -77,7 +81,7 @@ Document ingestion is a common bottleneck in RAG, knowledge bases and agent work
 | --- | --- | --- |
 | AnyDoc WASM | Detect document formats and convert documents into Markdown | Experimental |
 | LiteParse WASM | Extract native PDF text and inspect pages for potential OCR needs | Experimental; OCR optional in browser, disabled on Workers |
-| Tesseract.js | Recognize text in scanned PDF page images | Experimental; browser only, English/French |
+| Tesseract.js | Recognize text in scanned PDF page images | Experimental; browser and local MCP, 17 languages |
 | Docling.rs WASM | Markdown and native Docling JSON from Office documents and text-layer PDFs | Experimental; browser only, lightweight conversion, no Docling ML models |
 
 This repository contains the Worker and browser integration layers, not a new parser implementation. The actual parsing is provided by [Firecrawl AnyDoc](https://www.npmjs.com/package/@firecrawl/anydoc-wasm) and [LlamaIndex LiteParse](https://www.npmjs.com/package/@llamaindex/liteparse-wasm), with [Tesseract.js](https://github.com/naptha/tesseract.js) for local OCR. The lightweight browser-only [Docling.rs](https://github.com/docling-project/docling.rs) converter is also included. Their packages and models retain their own licenses.
@@ -211,7 +215,7 @@ The [quality and comparison workflow](https://github.com/LeadsFarmer/parsefloe/a
 - [ ] Evaluate and calibrate quality indicators against a broader licensed ground-truth corpus.
 - [ ] Broader benchmarks with scanned, mixed-content and multi-page documents.
 - Better detection of scanned and mixed-content documents.
-- [x] Experimental browser OCR with locally hosted Tesseract.js (English/French).
+- [x] Experimental browser and MCP OCR with 17 locally hosted Tesseract.js language models.
 - Explore lightweight OCR strategies within edge runtime limits.
 - Add integration tests for real documents and compare extraction quality and resource usage.
 - Harden deployment guidance, privacy and resource controls.

@@ -6,7 +6,7 @@ The browser converter uses the same pinned upstream WASM engines as the Workers,
 
 The PWA is served from the converter's own scope. On a supported desktop/mobile browser use **Install app** or the browser's install menu; on iOS Safari use Share → Add to Home Screen. Installation alone does not download all engines.
 
-Click **Download offline pack** while connected and keep the page open until **Offline ready** appears. The service worker caches only the static files listed by the build, including the four engines and English/French OCR assets. The reported size is uncompressed stored asset size, not actual transfer size. No document or output is written to Cache Storage. Updates use a version-specific cache; close old tabs to activate the new version and verify/download its pack. Storage is subject to browser quotas and eviction. If a browser does not support service workers, online on-device conversion still works.
+Click **Download offline pack** while connected and keep the page open until **Offline ready** appears. The service worker caches only the static files listed by the build, including the four engines and all 17 OCR language assets. The reported size is uncompressed stored asset size, not actual transfer size. No document or output is written to Cache Storage. Updates use a version-specific cache; close old tabs to activate the new version and verify/download its pack. Storage is subject to browser quotas and eviction. If a browser does not support service workers, online on-device conversion still works.
 
 ## Docling.rs lightweight mode
 
@@ -23,13 +23,13 @@ npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-Open the URL printed by Vite. Choose Smart Router for automatic local routing, AnyDoc or Docling.rs for Markdown, LiteParse for native PDF text and page metadata, or LiteParse + local OCR for scanned PDFs in English/French. Select multiple files or a folder in supported browsers, and export a ZIP containing each successful result and a manifest. Export JSON, Markdown or plain text as applicable. A synthetic PDF sample is generated locally.
+Open the URL printed by Vite. Choose Smart Router for automatic local routing, AnyDoc or Docling.rs for Markdown, LiteParse for native PDF text and page metadata, or LiteParse + local OCR for scanned PDFs in 17 selectable languages. Select multiple files or a folder in supported browsers, and export a ZIP containing each successful result and a manifest. Export JSON, Markdown or plain text as applicable. A synthetic PDF sample is generated locally.
 
 ## Convert documents in the browser
 
 1. Open [ParseFloe Online](https://leadsfarmer.github.io/parsefloe/online/).
 2. Choose files, drag files into the drop area, or choose a folder where the browser supports folder selection.
-3. Leave **Smart Router — automatic** selected for automatic routing, or explicitly select AnyDoc, LiteParse native PDF, or LiteParse + local OCR. Choose English, French or both for OCR in automatic or OCR mode.
+3. Leave **Smart Router — automatic** selected for automatic routing, or explicitly select AnyDoc, LiteParse native PDF, or LiteParse + local OCR. Choose a primary OCR language and optionally a second distinct language in automatic, comparison or OCR mode.
 4. Click **Convert locally**. Files are processed sequentially. Check each file's status and warnings. Cancel stops the active conversion and retains completed outputs.
 5. Select a result and switch between text/Markdown and JSON. Download the selected result or, for a batch, choose **Download all ZIP**. Clear resets the selection and results.
 
@@ -92,7 +92,7 @@ parsefloe-results.zip
 - Input and results are held in memory; no persistent file storage, analytics or document upload.
 - Output is rendered as plain text, never interpreted as HTML. No remote resources are needed for parsing.
 - The initial engine download consumes static hosting bandwidth. Devices vary in available memory and CPU.
-- OCR is experimental and may be selected automatically by Smart Router (the default), or manually. LiteParse supplies page rasters to a local Tesseract.js worker, one page at a time. English and French models are downloaded only when used; all assets are served by the site. No OCR model or document is sent to a third-party service. Scanned or encrypted files can still fail; LiteParse marks output incomplete.
+- OCR is experimental and may be selected automatically by Smart Router (the default), or manually. LiteParse supplies page rasters to a local Tesseract.js worker, one page at a time. Language models are downloaded only when used, unless you explicitly download the complete offline pack; all assets are served by the site. No OCR model or document is sent to a third-party service. Scanned or encrypted files can still fail; LiteParse marks output incomplete.
 - The PWA supports an opt-in offline asset pack in supported browsers. Real-device Safari/iPhone installation, cache persistence and offline behavior still require dedicated validation.
 
 The Pages workflow builds the static site and runs Chromium smoke tests with native PDF, CSV, a synthetic image-only PDF, a padded native PDF above 6 MiB, JSON export, the 50 MiB rejection threshold, default automatic routing, a mixed batch with duplicate names and an empty file, ZIP contents and manifest, and network request restrictions before publishing. See [CI runs](https://github.com/LeadsFarmer/parsefloe/actions).
@@ -106,3 +106,5 @@ The [Docling and PWA workflow](https://github.com/LeadsFarmer/parsefloe/actions/
 The automatic quality guard checks Docling.rs once when AnyDoc returns severe corruption indicators. The initial result is kept unless the alternate clears the severe issue and improves the heuristic by at least 15 points without an unresolved OCR flag. The memory budget covers all retained comparison variants.
 
 [Smart Router v2](router-v2.md) records bounded native-word and ordered-word retention checks in `routing.ocrGuard` when both native and OCR results are available. Compare engines can display the OCR alternative when automatic routing ran OCR but retained native text. Review warnings; a native selection does not prove scanned content was recovered.
+
+See the [multilingual OCR catalog](ocr-languages.md) for all 17 codes. The interface remains English. RTL and complex-script reading order and recognition quality vary; verify extracted text before relying on it.
