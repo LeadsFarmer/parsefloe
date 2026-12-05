@@ -43,7 +43,8 @@ test('real MCP stdio: six read-only tools, WASM engines, local OCR and scope enf
     const b=await call('parse_batch',{paths:[csv,outside,native]});assert.deepEqual(b.results.map(r=>r.status),['done','error','done']);
     const chunks=await call('chunk_document',{path:native});assert.match(chunks.chunks[0].text,/ParseFloe/i);
     const denied=await call('parse_document',{path:outside},true);assert.equal(denied.error,'access_denied');
-    const o=await call('parse_document',{path:scan,engine:'liteparse-ocr',language:'eng'});assert.match(o.text,/LOCAL\s+TEST/i);assert.ok(o.qualityReport.evidence.ocrSucceeded>=1);
+    const o=await call('parse_document',{path:scan,engine:'liteparse-ocr',language:'eng'});assert.match(o.text,/LOCAL\s+TEST/i);assert.ok(o.qualityReport.evidence.ocrSucceeded>=1);assert.equal(o.ocrLanguage,'eng');
+    const mixed=await call('parse_document',{path:scan,engine:'liteparse-ocr',language:'eng+spa'});assert.match(mixed.text,/LOCAL\s+TEST/i);assert.equal(mixed.ocrLanguage,'eng+spa');
     const auto=await call('parse_document',{path:scan,language:'eng'});assert.match(auto.text,/LOCAL\s+TEST/i);assert.equal(auto.routing.selected,'liteparse-ocr');
     console.log('MCP stdio smoke passed: 6 tools, AnyDoc, Docling, LiteParse, auto, raster PDF OCR, allow-list and batch/chunks.');
   }finally{await client.close();await transport.close().catch(()=>{});await rm(base,{recursive:true,force:true})}

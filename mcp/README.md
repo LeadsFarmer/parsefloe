@@ -1,8 +1,8 @@
 # ParseFloe MCP — local, read-only document conversion
 
-ParseFloe MCP runs as a child process on your own computer using MCP stdio. No ParseFloe conversion server, HTTP listener, API key, account or remote inference is needed. The parser receives local bytes, not URLs. English/French OCR models are shipped in the package. **Important:** your MCP host may send extracted text to its configured AI provider. Local conversion does not imply the entire agent conversation is offline.
+ParseFloe MCP runs as a child process on your own computer using MCP stdio. No ParseFloe conversion server, HTTP listener, API key, account or remote inference is needed. The parser receives local bytes, not URLs. 17 OCR language models are shipped in the package. **Important:** your MCP host may send extracted text to its configured AI provider. Local conversion does not imply the entire agent conversation is offline.
 
-Node.js >=22.12. Experimental v0.1.0. Uses the same pinned WASM engines and shared Smart Router v2/Quality code as ParseFloe Online. Docling.rs is the lightweight text/declarative converter, not the advanced ML models.
+Node.js >=22.12. Experimental v0.2.0. Uses the same pinned WASM engines and shared Smart Router v2/Quality code as ParseFloe Online. Docling.rs is the lightweight text/declarative converter, not the advanced ML models.
 
 ## Install from source
 
@@ -18,7 +18,7 @@ The last command starts the stdio process; an MCP host normally launches it inst
 
 ## Install a tested release
 
-See the [GitHub releases](https://github.com/LeadsFarmer/parsefloe/releases) for a versioned npm tarball and an MCPB desktop extension. Install the tarball locally with `npm install -g /path/to/parsefloe-mcp-0.1.0.tgz`, or point npx at the verified release asset URL. This package is not published to the public npm registry. The MCPB is unsigned and may be restricted by your host's extension policy.
+See the [GitHub releases](https://github.com/LeadsFarmer/parsefloe/releases) for a versioned npm tarball and an MCPB desktop extension. Install the tarball locally with `npm install -g /path/to/parsefloe-mcp-0.2.0.tgz`, or point npx at the verified release asset URL. This package is not published to the public npm registry. The MCPB is unsigned and may be restricted by your host's extension policy.
 
 For Claude Desktop, import the MCPB (if your desktop version supports local extension installation), choose a dedicated documents folder, and approve the extension. Or configure the MCP server in your host with the explicit path to Node and the installed source entry point:
 
@@ -53,6 +53,10 @@ On Windows use absolute Windows paths and JSON escaping. Node must be available 
 | `chunk_document` | Character-based overlapping chunks, no embeddings |
 
 Use absolute paths under configured roots. `parse_document` returns `nextOffset` when more text is available; `chunk_document` returns `nextIndex`. Each call reparses the source; no persistent document cache. Output is capped at two million UTF-16 code units before pagination, with bounded text windows (30,000 maximum). Comparison previews are capped at 1,500 code units per engine. Scores and overlap are not accuracy. Read warnings and verify results.
+
+## Multilingual OCR
+
+The `language` argument accepts one or two distinct Tesseract model codes joined by `+`, for example `spa`, `ara+fra` or `jpn+eng`. The full list is `eng`, `fra`, `spa`, `deu`, `ita`, `por`, `nld`, `pol`, `tur`, `ara`, `rus`, `ukr`, `hin`, `chi_sim`, `chi_tra`, `jpn`, `kor`. English is the default. Unknown, duplicate or three-plus combinations are rejected. The model weights are bundled locally; no CDN is needed after installation. OCR language support does not establish reading-order fidelity, particularly for right-to-left and complex scripts. See the [catalog](https://github.com/LeadsFarmer/parsefloe/blob/main/docs/ocr-languages.md).
 
 ## Safety and scope
 

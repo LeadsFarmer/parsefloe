@@ -1,8 +1,9 @@
+import {OCR_CODES,isOcrLanguage} from '../generated/ocr-languages.js';
 import {z} from 'zod/v4';
 import {readAllowed,MAX_INPUT,MAX_COMPARE,MAX_BATCH_TOTAL,LocalError} from './safe-files.js';
 import {runParser} from './runner.js';
 const engine=z.enum(['auto','anydoc','docling','liteparse','liteparse-ocr']).default('auto');
-const language=z.enum(['eng','fra','eng+fra']).default('eng');
+const language=z.string().max(31).refine(isOcrLanguage,{message:'Choose one or two distinct supported OCR language codes.'}).default('eng').describe('OCR model code, or two codes joined by +. Supported: '+OCR_CODES.join(', ')+'. Example: ara+fra.');
 const path=z.string().min(1).max(4096).describe('Absolute local document path in an explicitly configured allowed directory. No URLs.');
 const common={path,engine,language};
 const range={offset:z.number().int().min(0).max(2_000_000).default(0),maxChars:z.number().int().min(1000).max(30000).default(12000)};
