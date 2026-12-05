@@ -163,6 +163,9 @@ Start both local Workers as described above, then run `npm run benchmark` from t
 
 [Browser and Pages workflow](https://github.com/LeadsFarmer/parsefloe/actions/workflows/pages.yml) exercises actual PDF conversion with both engines, CSV conversion, English OCR on an image-only PDF, conversion of a PDF larger than 6 MiB, JSON export, rejection above 50 MiB, automatic selection for native and scanned PDFs, a mixed four-file batch (three successes and one empty-file rejection), duplicate-name-safe ZIP export with a manifest, and network request restrictions before deployment. The [December 5, 2026 browser run](https://github.com/LeadsFarmer/parsefloe/actions/runs/47548904140) and [Worker run](https://github.com/LeadsFarmer/parsefloe/actions/runs/47548904155) passed; Pages deployment also succeeded. French OCR models are available but French recognition accuracy, conversion at the full 50 MiB cap, and Safari/iPhone compatibility still need dedicated validation. See [Worker CI](https://github.com/LeadsFarmer/parsefloe/actions/workflows/ci.yml) for API tests and benchmarks.
 
+
+The [Docling and PWA workflow](https://github.com/LeadsFarmer/parsefloe/actions/runs/47552879971) passed on December 5, 2026: four router unit tests, real Docling native PDF and CSV conversions, and a Chromium offline reload followed by native PDF conversion, Docling CSV conversion and English OCR while the network was disabled. The release's static offline pack contained 42 assets totaling 89.7 MiB uncompressed. The cache check verified static assets only. Real-device installation on Safari/iPhone, French OCR accuracy and maximum-size inputs still need dedicated validation. The [Worker CI](https://github.com/LeadsFarmer/parsefloe/actions/runs/47552880047) also passed; the Cloudflare Workers are unchanged.
+
 ## Roadmap
 
 - [x] Initial synthetic native-text PDF fixture and reproducible smoke benchmark.
@@ -171,9 +174,9 @@ Start both local Workers as described above, then run `npm run benchmark` from t
 - [x] English OCR smoke test on an image-only PDF.
 - [ ] Dedicated French OCR, full-limit file and Safari/iPhone tests.
 - [x] Smart Router and sequential batch processing with ZIP export.
-- [x] Offline PWA implementation with opt-in static asset pack.
+- [x] Offline PWA with opt-in static asset pack and Chromium offline conversion tests.
 - [ ] MCP integration.
-- [x] Integrate the lightweight Docling.rs WASM converter as a manual engine and fallback.
+- [x] Lightweight Docling.rs WASM converter as a manual engine and fallback, with PDF/CSV browser tests.
 - [ ] Evaluate Docling ML layout/table models separately; no advanced Docling OCR is shipped.
 - [ ] Build extraction-quality scoring and multi-engine comparisons.
 - [ ] Broader benchmarks with scanned, mixed-content and multi-page documents.
