@@ -22,3 +22,11 @@ test('holdout is fixed, disjoint, and uses the same pinned upstream revision',()
   assert.equal(p.sample.some(x=>h.sample.some(y=>y.id===x.id)),false);
   assert.deepEqual(h.sample.map(x=>Number(x.id.slice(-3))),Array.from({length:20},(_,i)=>(i+1)*10));
 });
+
+test('all ten full-corpus shards cover 200 unique pages and preserve the original samples',()=>{
+  const shards=Array.from({length:10},(_,i)=>manifestFor('full-'+String(i+1).padStart(2,'0')));
+  for(const s of shards){assert.equal(s.sample.length,20);assert.equal(s.revision,manifestFor('pilot').revision);}
+  assert.equal(new Set(shards.flatMap(s=>s.sample.map(x=>x.id))).size,200);
+  assert.deepEqual(shards[4].sample,manifestFor('pilot').sample);
+  assert.deepEqual(shards[9].sample,manifestFor('holdout').sample);
+});

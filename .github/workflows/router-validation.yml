@@ -1,22 +1,18 @@
-name: Smart Router v2 — independent validation
+name: Smart Router v2 — full corpus validation
 on:
-  pull_request:
-    paths:
-      - 'online/src/**'
-      - 'online/ocr-guard.test.mjs'
-      - 'online/benchmarks/external/**'
-      - '.github/workflows/router-validation.yml'
+  push:
+    branches: ['benchmark/dp-bench-full-20261205']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        split: [pilot, holdout]
+        split: [full-01, full-02, full-03, full-04, full-05, full-06, full-07, full-08, full-09, full-10]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,3 +59,26 @@ jobs:
         with:
           name: router-validation-${{ matrix.split }}
           path: online/external-benchmark-output/report.json
+          if-no-files-found: error
+
+  aggregate:
+    needs: compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: router-validation-full-*
+          path: full-artifacts
+      - run: node online/benchmarks/external/aggregate-full.mjs full-artifacts full-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dp-bench-full-200-report
+          path: full-output/report.json
+          if-no-files-found: error

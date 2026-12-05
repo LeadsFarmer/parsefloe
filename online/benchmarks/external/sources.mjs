@@ -7,7 +7,8 @@ const sha256=b=>createHash('sha256').update(b).digest('hex');
 export const gitBlobSha=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const pilot=JSON.parse(await readFile(new URL('./dp-bench-manifest.json',import.meta.url),'utf8'));
 const holdout=JSON.parse(await readFile(new URL('./dp-bench-holdout.json',import.meta.url),'utf8'));
-export const manifestFor=split=>{if(split==='pilot')return pilot;if(split==='holdout')return holdout;throw Error('Unknown DP-Bench split')};
+const full=JSON.parse(await readFile(new URL('./dp-bench-full.json',import.meta.url),'utf8'));
+export const manifestFor=split=>{if(split==='pilot')return pilot;if(split==='holdout')return holdout;const match=/^full-(0[1-9]|10)$/.exec(split);if(match){const n=Number(match[1]);return {...full,selection:full.selection+' Shard '+n+'.',sample:full.sample.filter((_,i)=>i%10===n-1)}}throw Error('Unknown DP-Bench split')};
 export function verifyBlob(bytes,entry){
   if(bytes.length!==entry.bytes||gitBlobSha(bytes)!==entry.gitBlobSha)throw Error('Source integrity mismatch: '+entry.path);
   return bytes;
@@ -35,7 +36,7 @@ export async function dpBench(split='pilot'){
     const [pdf,reference]=await Promise.all([retrieve(entry.pdf,manifest),retrieve(entry.reference,manifest)]);
     fixtures.push(fixture(entry.id,pdf,reference.toString('utf8'),{pdfPath:entry.pdf.path,referencePath:entry.reference.path}));
   }
-  return {source:{dataset:manifest.dataset,datasetSource:manifest.datasetSource,datasetLicense:manifest.datasetLicense,mirror:manifest.mirror,mirrorLicense:manifest.mirrorLicense,revision:manifest.revision,corpusSize:manifest.corpusSize,selection:manifest.selection,split,pilot:split==='pilot'},fixtures};
+  return {source:{dataset:manifest.dataset,datasetSource:manifest.datasetSource,datasetLicense:manifest.datasetLicense,mirror:manifest.mirror,mirrorLicense:manifest.mirrorLicense,revision:manifest.revision,corpusSize:manifest.corpusSize,selection:manifest.selection,split,pilot:split==='pilot'||split==='full-05'},fixtures};
 }
 // A local research-only adapter for image-derived PDFs. Does not download or redistribute OmniDocBench.
 const TEXT_CATEGORIES=new Set(['title','text_block','list_group','reference','figure_caption','figure_footnote','table_caption','table_footnote','equation_caption','equation_explanation','header','footer','page_number','page_footnote','code_txt','code_txt_caption']);
