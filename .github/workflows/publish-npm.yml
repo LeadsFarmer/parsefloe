@@ -141,12 +141,12 @@ jobs:
         run: |
           set -euo pipefail
           file="$RUNNER_TEMP/npm-public.tgz"
-          for attempt in 1 2 3 4 5; do
+          for (( attempt=1; attempt<=24; attempt++ )); do
             if curl --fail --silent --show-error --location "https://registry.npmjs.org/parsefloe-mcp/-/parsefloe-mcp-$VERSION.tgz" -o "$file"; then
               printf '%s  %s\n' "$EXPECTED_DIGEST" "$file" | sha256sum --check
               exit 0
             fi
-            sleep 10
+            sleep 15
           done
           echo 'Publication accepted but public visibility not confirmed. Inspect registry before retrying.'
           exit 1
