@@ -52,3 +52,28 @@ One improved, 19 tied, zero regressed relative to frozen v1.
 Four improved, 16 tied, zero regressed relative to frozen v1. Mean paired gain +8.48 percentage points, +3.78 points against AnyDoc. All 120 cases completed. The holdout was not used to tune thresholds. The two splits use different CPU models; only compare latency within each split. The v2 holdout median is about 16% slower than v1 and substantially slower than AnyDoc alone. Scores are normalized reference-text diagnostics, not official DP-Bench scores or a general superiority claim.
 
 All PR browser, offline, worker and paired validation checks passed. [PR #1](https://github.com/LeadsFarmer/parsefloe/pull/1) merged as `e1ef9d409a92cb4c71358f2079a4dd51391d71d0` after review of the holdout.
+
+## Full-corpus extension (December 5, 2026)
+
+[Full JSON report](benchmarks/router-v2/full.json) · [Successful CI run](https://github.com/LeadsFarmer/parsefloe/actions/runs/47568749346) · [Exact benchmark implementation](https://github.com/LeadsFarmer/parsefloe/tree/a319a11d89513fd014aaf21bd4466b7d37e5d390/online/benchmarks/external).
+
+The frozen v2 router, the pinned v1 commit and AnyDoc alone were evaluated on every PDF in the same pinned 200-page mirror. Ten interleaved 20-page shards cover every page exactly once; shards 05 and 10 repeat the 40 previously evaluated pages. The other eight shards contain 160 previously unevaluated pages. No policy thresholds were changed. Each shard ran all three modes with the existing localhost Chromium protocol and rotated ordering. Input paths, byte counts and Git blob hashes were pinned and checked. Unit tests verified coverage and disjointness. The aggregate verified all 600 planned cases; three AnyDoc cases failed.
+
+| Mode | Reference score (all attempts) | WER (successful only) | CER (successful only) | Pooled median | Completed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Smart Router v2 | 90.19% | 9.81% | 7.63% | 949 ms | 200/200 |
+| AnyDoc | 87.36% | 11.31% | 9.31% | 232 ms | 197/200 |
+| Smart Router v1 | 85.66% | 14.34% | 11.56% | 819.5 ms | 200/200 |
+
+| Group | Paired successful (AnyDoc/v2) | AnyDoc WER | v2 WER | Relative WER reduction |
+| --- | ---: | ---: | ---: | ---: |
+| Full 200 | 197 | 11.31% | 9.46% | 16.32% |
+| Previously evaluated 40 | 40 | 10.03% | 7.46% | 25.56% |
+| New 160 | 157 | 11.63% | 9.97% | 14.29% |
+
+Relative WER reductions are calculated using unrounded means on jointly successful cases, not the complement of the clipped reference score. Across all attempts v2 improved/tied/degraded 59/116/25 vs AnyDoc, and 22/176/2 vs v1; the worst score decreases were 25.75 and 36.46 percentage points respectively. Failed conversions score zero only for reference-score comparisons. v2 selected AnyDoc on 113 pages and LiteParse + OCR on 87. The mean WER reduction versus v1 is 31.62% across all 200 paired successful cases. The new 160 pages scored 89.61% (v2) vs 86.71% (AnyDoc) including failures.
+
+The pooled latency medians span different runners and are descriptive. Inspect the per-shard timings in the raw report for comparisons on matched hardware; v2 trades speed for text fidelity and robustness. This is not an official DP-Bench leaderboard score, layout/table evaluation, multilingual evaluation or guarantee for other documents. The 160 pages are new to this evaluation, not an external independent dataset.
+
+The archived report is the exact CI artifact JSON (SHA-256 `5d13b5ab2128be9dbac496227c75fa9d48aecd9172cc316bf8081f416a2fcd64`). No source or predicted document text is included.
+

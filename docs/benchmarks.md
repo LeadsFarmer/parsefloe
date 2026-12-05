@@ -64,3 +64,5 @@ The corpus is small and clean. It cannot establish production accuracy, performa
 ## Independent reference corpus
 
 See the [external corpus guide](external-benchmark.md) for the pinned 20-page DP-Bench pilot and optional local-only OmniDocBench research adapter. External results are kept separate from synthetic tests.
+
+The full-corpus extension evaluated all 200 pinned DP-Bench pages (600 attempts), including 160 new pages. See the [full evaluation protocol and measured results](router-v2.md#full-corpus-extension-december-5-2026) and [raw JSON](benchmarks/router-v2/full.json). This uses text-only reference metrics, not official leaderboard scoring.
