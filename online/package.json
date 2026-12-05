@@ -7,7 +7,8 @@
     "build": "node scripts/prepare-ocr-assets.mjs && vite build && node scripts/build-pwa.mjs",
     "preview": "vite preview",
     "test": "node --test router.test.mjs quality.test.mjs benchmarks/metrics.test.mjs && node test.mjs && node offline.test.mjs",
-    "benchmark": "node benchmarks/run.mjs"
+    "benchmark": "node benchmarks/run.mjs",
+    "benchmark:external": "node benchmarks/external/run.mjs"
   },
   "dependencies": {
     "@firecrawl/anydoc-wasm": "0.2.4",

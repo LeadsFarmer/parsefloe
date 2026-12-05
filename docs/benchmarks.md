@@ -60,3 +60,7 @@ The runner produces `benchmark-output/index.html`, `report.json`, `corpus.json`,
 - Every measured trial retains its outcome, duration, actual extracted text (capped for publication), reference metrics and available heuristic quality indicator. Failed conversions remain visible. Pure metric tests cover normalization, edits, row checks and failure aggregation.
 
 The corpus is small and clean. It cannot establish production accuracy, performance on difficult scans, complex tables, real-world layouts, multilingual documents, mobile devices or peak memory. The reference-free Quality v1.0 score is separately reported, not used as a substitute for reference metrics. Broader corpus, memory instrumentation and calibrated scoring remain future work.
+
+## Independent reference corpus
+
+See the [external corpus guide](external-benchmark.md) for the pinned 20-page DP-Bench pilot and optional local-only OmniDocBench research adapter. External results are kept separate from synthetic tests.

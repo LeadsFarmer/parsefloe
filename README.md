@@ -159,6 +159,10 @@ The experimental response includes native text, page information, complexity and
 
 The browser benchmark evaluates the actual converter across AnyDoc, Docling.rs, LiteParse native, LiteParse + Tesseract, and Smart Router (five modes, four integrated engines). Seven original synthetic fixtures cover native multipage PDF, PDF tables, DOCX/CSV tables, English and French image-only PDFs and mixed native/scanned PDF. It measures normalized WER/CER, reference scores, row-content and Markdown pipe-row proxies, failures, and end-to-end latency over three measured trials per applicable case. Rankings are separate by document family; the synthetic corpus is not a universal accuracy or performance claim. The Pages workflow generates the report from measured results. See [benchmark methodology](docs/benchmarks.md).
 
+### External reference benchmark
+
+The [external corpus guide](docs/external-benchmark.md) documents a pinned 20-page DP-Bench pilot and a local-only OmniDocBench research adapter. The external pilot uses separate normalized text metrics, not official leaderboard scores. The restricted OmniDocBench data is never downloaded or run in CI.
+
 ## Try it with a reproducible sample
 
 Generate a synthetic PDF with no external downloads or customer data:

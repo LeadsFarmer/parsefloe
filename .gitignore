@@ -9,3 +9,4 @@ dist/
 /site/
 /.preview/
 /online/public/ocr-assets/
+/online/external-benchmark-output/

@@ -1,0 +1,45 @@
+name: External reference benchmark (DP-Bench pilot)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'online/benchmarks/external/**'
+      - '.github/workflows/external-benchmark.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+        working-directory: online
+      - run: node --test benchmarks/external/sources.test.mjs
+        working-directory: online
+      - run: npm run build
+        working-directory: online
+      - run: npx playwright install --with-deps chromium
+        working-directory: online
+      - name: Run real external reference comparisons
+        run: |
+          set -euo pipefail
+          mkdir -p .preview/parsefloe/online
+          cp -a online/dist/. .preview/parsefloe/online/
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory .preview >/tmp/parsefloe-external.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/parsefloe/online/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/parsefloe/online/ >/dev/null
+          (cd online && EXTERNAL_SOURCE=dp-bench npm run benchmark:external)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dp-bench-pilot-metrics
+          path: online/external-benchmark-output/report.json

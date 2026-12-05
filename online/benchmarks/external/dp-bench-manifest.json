@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "dataset": "DP-Bench",
+  "datasetSource": "https://huggingface.co/datasets/upstage/dp-bench",
+  "datasetLicense": "MIT (upstream declaration)",
+  "mirror": "https://github.com/opendataloader-project/opendataloader-bench",
+  "mirrorLicense": "Apache-2.0 (repository); upstream dataset MIT",
+  "revision": "7af1d8f4d0c09f51ea1a5c6ba5f66e993286d109",
+  "corpusSize": 200,
+  "selection": "Sorted PDF paths; take one-based positions 5, 15, ..., 195 before evaluation.",
+  "sample": [
+    {
+      "id": "01030000000005",
+      "pdf": {
+        "path": "pdfs/01030000000005.pdf",
+        "bytes": 213760,
+        "gitBlobSha": "70f0d8e73b1aad1a69c5030f634ed84b60f623e1"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000005.md",
+        "bytes": 213,
+        "gitBlobSha": "5ffa93bb21c18175c9365f3cc1bcd37de1afba49"
+      }
+    },
+    {
+      "id": "01030000000015",
+      "pdf": {
+        "path": "pdfs/01030000000015.pdf",
+        "bytes": 307142,
+        "gitBlobSha": "c6e03387bec6516bcac5f4675de8059e31e92d1e"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000015.md",
+        "bytes": 1225,
+        "gitBlobSha": "9a22999acdc7c1c70e6191b49077c4daae3e3390"
+      }
+    },
+    {
+      "id": "01030000000025",
+      "pdf": {
+        "path": "pdfs/01030000000025.pdf",
+        "bytes": 35752,
+        "gitBlobSha": "9da6b8ec915ca64f6ca59557c47362c079bcd3cc"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000025.md",
+        "bytes": 2180,
+        "gitBlobSha": "b3348f4b8015410f106c60b7eb0da1e17d3ec7c4"
+      }
+    },
+    {
+      "id": "01030000000035",
+      "pdf": {
+        "path": "pdfs/01030000000035.pdf",
+        "bytes": 74712,
+        "gitBlobSha": "af86a9662f4db568f5d72b2d23032fc3e7029a49"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000035.md",
+        "bytes": 1919,
+        "gitBlobSha": "f14d5ad280b3a7a3710d4e9c0472cb5320763d97"
+      }
+    },
+    {
+      "id": "01030000000045",
+      "pdf": {
+        "path": "pdfs/01030000000045.pdf",
+        "bytes": 113003,
+        "gitBlobSha": "b2192080318f59427bfc60197042147e6ff56cf5"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000045.md",
+        "bytes": 1294,
+        "gitBlobSha": "38d52073201d998bce5fde5d5f589608b6db85a8"
+      }
+    },
+    {
+      "id": "01030000000055",
+      "pdf": {
+        "path": "pdfs/01030000000055.pdf",
+        "bytes": 225937,
+        "gitBlobSha": "36579d062aeb7b0224b859540a800a89023e4f5e"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000055.md",
+        "bytes": 2239,
+        "gitBlobSha": "cae6ef1686fcbacdb85976ce825e2d17e9b0feca"
+      }
+    },
+    {
+      "id": "01030000000065",
+      "pdf": {
+        "path": "pdfs/01030000000065.pdf",
+        "bytes": 447083,
+        "gitBlobSha": "a80a0d2a1fadbd4c3c4829ecc9ce063578ea7ae6"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000065.md",
+        "bytes": 1340,
+        "gitBlobSha": "f5f0882ec7a862ee18e0292626a1b242520da52d"
+      }
+    },
+    {
+      "id": "01030000000075",
+      "pdf": {
+        "path": "pdfs/01030000000075.pdf",
+        "bytes": 71165,
+        "gitBlobSha": "21e96e1e93228068d5b03895589b6d67f4694e60"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000075.md",
+        "bytes": 2496,
+        "gitBlobSha": "1c4874139338226f2bcc671846dec153a0de0ae3"
+      }
+    },
+    {
+      "id": "01030000000085",
+      "pdf": {
+        "path": "pdfs/01030000000085.pdf",
+        "bytes": 58137,
+        "gitBlobSha": "ecd7a57fd2979e2e384489a5e4b61400be8c1897"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000085.md",
+        "bytes": 274,
+        "gitBlobSha": "2ebf4fd60cccc176411c126217b39663cd7623b2"
+      }
+    },
+    {
+      "id": "01030000000095",
+      "pdf": {
+        "path": "pdfs/01030000000095.pdf",
+        "bytes": 112678,
+        "gitBlobSha": "792d7f3aa3e9c2afbac09975f60a6cfb26b6db17"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000095.md",
+        "bytes": 2116,
+        "gitBlobSha": "33c997873bd76f92ea62fc58f08966975b2bf207"
+      }
+    },
+    {
+      "id": "01030000000105",
+      "pdf": {
+        "path": "pdfs/01030000000105.pdf",
+        "bytes": 228945,
+        "gitBlobSha": "69ad8679e9975a946d19980a0e856dbe5e015b8e"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000105.md",
+        "bytes": 1111,
+        "gitBlobSha": "9a9c593bb253431bf4617f49fdbd4543aacb1f9f"
+      }
+    },
+    {
+      "id": "01030000000115",
+      "pdf": {
+        "path": "pdfs/01030000000115.pdf",
+        "bytes": 200137,
+        "gitBlobSha": "c969bb9f8649d403dca0d82f5b80b93fe7a8d236"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000115.md",
+        "bytes": 1480,
+        "gitBlobSha": "54e57116292e1ae35902d5d143e7a5a5ec1eb19c"
+      }
+    },
+    {
+      "id": "01030000000125",
+      "pdf": {
+        "path": "pdfs/01030000000125.pdf",
+        "bytes": 16426,
+        "gitBlobSha": "8c962ce28d16ff2809df3348854d36c17429de38"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000125.md",
+        "bytes": 743,
+        "gitBlobSha": "20cd2e1b923663dfad321e823da9505b76fc45d1"
+      }
+    },
+    {
+      "id": "01030000000135",
+      "pdf": {
+        "path": "pdfs/01030000000135.pdf",
+        "bytes": 29037,
+        "gitBlobSha": "865b1a63027d21744a2c5c14cffc536e9e7831c3"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000135.md",
+        "bytes": 3674,
+        "gitBlobSha": "ef120a2490ad56d28ff35357807ce809d769a10d"
+      }
+    },
+    {
+      "id": "01030000000145",
+      "pdf": {
+        "path": "pdfs/01030000000145.pdf",
+        "bytes": 52337,
+        "gitBlobSha": "f320b9120237981a3d7fd7833102a56a52e64e33"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000145.md",
+        "bytes": 1785,
+        "gitBlobSha": "b7011768b96d7e8d9645de8f066eee36560b1228"
+      }
+    },
+    {
+      "id": "01030000000155",
+      "pdf": {
+        "path": "pdfs/01030000000155.pdf",
+        "bytes": 124891,
+        "gitBlobSha": "cf52c7dd861d51d5bf30d3a71c882c7dce9f11cd"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000155.md",
+        "bytes": 299,
+        "gitBlobSha": "c4c59ba01f80f7510fa94ee2769d8e00375bed68"
+      }
+    },
+    {
+      "id": "01030000000165",
+      "pdf": {
+        "path": "pdfs/01030000000165.pdf",
+        "bytes": 97009,
+        "gitBlobSha": "e0fdf30519cd39804a7ec18ea025c598052316f5"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000165.md",
+        "bytes": 2462,
+        "gitBlobSha": "464384184a721f056b041feacbe6cfc49560c04f"
+      }
+    },
+    {
+      "id": "01030000000175",
+      "pdf": {
+        "path": "pdfs/01030000000175.pdf",
+        "bytes": 644159,
+        "gitBlobSha": "bc80b9e87520e050f516aa4d46f62a818fad5d6d"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000175.md",
+        "bytes": 1501,
+        "gitBlobSha": "817130ccc9b7a889a68215e008a6623b00c1e436"
+      }
+    },
+    {
+      "id": "01030000000185",
+      "pdf": {
+        "path": "pdfs/01030000000185.pdf",
+        "bytes": 107787,
+        "gitBlobSha": "fdd3083f50a002836562517db135b50ca370578a"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000185.md",
+        "bytes": 4306,
+        "gitBlobSha": "cfb609586cbfafc2c39935a222805159d35f4671"
+      }
+    },
+    {
+      "id": "01030000000195",
+      "pdf": {
+        "path": "pdfs/01030000000195.pdf",
+        "bytes": 52383,
+        "gitBlobSha": "deb2ff9cd6d18c4119aa67e742df29b67cbc2845"
+      },
+      "reference": {
+        "path": "ground-truth/markdown/01030000000195.md",
+        "bytes": 4445,
+        "gitBlobSha": "727e856bc907c26980d069024e7748be364a3cd3"
+      }
+    }
+  ]
+}
