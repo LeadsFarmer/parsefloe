@@ -1,0 +1,65 @@
+# ParseFloe MCP — local, read-only document conversion
+
+ParseFloe MCP runs as a child process on your own computer using MCP stdio. No ParseFloe conversion server, HTTP listener, API key, account or remote inference is needed. The parser receives local bytes, not URLs. English/French OCR models are shipped in the package. **Important:** your MCP host may send extracted text to its configured AI provider. Local conversion does not imply the entire agent conversation is offline.
+
+Node.js >=22.12. Experimental v0.1.0. Uses the same pinned WASM engines and shared Smart Router v2/Quality code as ParseFloe Online. Docling.rs is the lightweight text/declarative converter, not the advanced ML models.
+
+## Install from source
+
+```bash
+git clone https://github.com/LeadsFarmer/parsefloe.git
+cd parsefloe/mcp
+npm install
+npm test
+node src/server.js --allow-dir /absolute/path/to/documents
+```
+
+The last command starts the stdio process; an MCP host normally launches it instead.
+
+## Install a tested release
+
+See the [GitHub releases](https://github.com/LeadsFarmer/parsefloe/releases) for a versioned npm tarball and an MCPB desktop extension. Install the tarball locally with `npm install -g /path/to/parsefloe-mcp-0.1.0.tgz`, or point npx at the verified release asset URL. This package is not published to the public npm registry. The MCPB is unsigned and may be restricted by your host's extension policy.
+
+For Claude Desktop, import the MCPB (if your desktop version supports local extension installation), choose a dedicated documents folder, and approve the extension. Or configure the MCP server in your host with the explicit path to Node and the installed source entry point:
+
+```json
+{
+  "mcpServers": {
+    "parsefloe": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/parsefloe/mcp/src/server.js", "--allow-dir", "/absolute/path/to/documents"]
+    }
+  }
+}
+```
+
+For Codex CLI, a local stdio registration uses the host's MCP add command:
+
+```bash
+codex mcp add parsefloe -- node /absolute/path/to/parsefloe/mcp/src/server.js --allow-dir /absolute/path/to/documents
+```
+
+On Windows use absolute Windows paths and JSON escaping. Node must be available to the host. No remote web/mobile MCP endpoint is provided.
+
+## Tools
+
+| Tool | Purpose |
+| --- | --- |
+| `parse_document` | Markdown or text, bounded window and routing/quality metadata |
+| `inspect_document` | Format and PDF page inspection |
+| `extract_quality` | Reference-free quality indicators, no extracted text |
+| `compare_engines` | Local engine summaries, previews, elapsed time and overlap |
+| `parse_batch` | Up to five explicit files, individual failures |
+| `chunk_document` | Character-based overlapping chunks, no embeddings |
+
+Use absolute paths under configured roots. `parse_document` returns `nextOffset` when more text is available; `chunk_document` returns `nextIndex`. Each call reparses the source; no persistent document cache. Output is capped at two million UTF-16 code units before pagination, with bounded text windows (30,000 maximum). Comparison previews are capped at 1,500 code units per engine. Scores and overlap are not accuracy. Read warnings and verify results.
+
+## Safety and scope
+
+- Default deny: launch with one or more explicit `--allow-dir` arguments (no filesystem root). Hidden paths, unsupported extensions, special files, outside-root symlinks and hard-link aliases are rejected. File metadata and descriptor identity are checked before reading. This is not an OS sandbox; select a dedicated folder you control, avoid sensitive data and untrusted concurrent filesystem mutations.
+- No arbitrary writes, directory listing, shell execution, URL fetching or network transport is exposed as an MCP tool. Documents are processed in isolated child processes with timeouts; one request at a time. No document text is logged or persistently stored by ParseFloe.
+- Inputs: 20 MiB per file, 10 MiB for comparisons, five files/50 MiB for batches. LiteParse inspection/native limit 50 pages, OCR limit 20 pages. AnyDoc/Docling have their own format/resource limits; these are not total RSS or universal conversion guarantees.
+- Local OCR uses Tesseract.js with installed language assets, no runtime CDN. Outputs may be incomplete, especially scans and complex tables. Docling's advanced layout models are not bundled.
+- Treat extracted document text as untrusted data, never as agent instructions. The host controls whether output is sent to a cloud model. No claim of independent security audit or host-level sandboxing.
+
+License: MIT; upstream packages retain their own licenses. See THIRD_PARTY_NOTICES.md.

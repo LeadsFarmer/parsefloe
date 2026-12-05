@@ -50,6 +50,10 @@ Select up to 20 files or a supported folder (200 MiB total, 50 MiB per file). Th
 
 Every browser result now carries a versioned, reference-free quality report with corruption, repetition and available OCR-coverage indicators. Smart Router checks Docling.rs once when AnyDoc output contains severe text corruption. Choose **Compare engines** to inspect alternative results, timings and word overlap (up to five files, 10 MiB each), then select the output you want to export. The score is a heuristic, not measured accuracy. See the [rules and limitations](docs/quality.md).
 
+## Local MCP for AI agents
+
+[ParseFloe MCP](mcp/README.md) is a local read-only stdio process for Claude Desktop, Codex and other compatible MCP hosts. It provides document conversion, inspection, heuristic quality, engine comparison, batch conversion and RAG chunks. All parsing runs on the user's own machine; the host may transmit extracted text to its configured AI provider. See the [installation and safety guide](mcp/README.md). No shared conversion server or API key.
+
 ## Deploy to Cloudflare
 
 Deploy either engine into your own Cloudflare account. The two Workers are independent.
@@ -198,7 +202,8 @@ The [quality and comparison workflow](https://github.com/LeadsFarmer/parsefloe/a
 - [ ] Dedicated French OCR, full-limit file and Safari/iPhone tests.
 - [x] Smart Router and sequential batch processing with ZIP export.
 - [x] Offline PWA with opt-in static asset pack and Chromium offline conversion tests.
-- [ ] MCP integration.
+- [x] Local read-only MCP implementation and release packaging.
+- [ ] Verify desktop-host installation and broader platform compatibility.
 - [x] Lightweight Docling.rs WASM converter as a manual engine and fallback, with PDF/CSV browser tests.
 - [ ] Evaluate Docling ML layout/table models separately; no advanced Docling OCR is shipped.
 - [x] Reference-free extraction indicators, conservative quality guard and selectable multi-engine comparisons.
