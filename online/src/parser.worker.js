@@ -1,4 +1,5 @@
 import {MAX_BYTES,MAX_MIB,MAX_NATIVE_PAGES,MAX_OCR_PAGES} from './limits.js';
+import {smartRoute} from './router.js';
 const hints=new Set(['pdf','doc','docx','ppt','pptx','xls','xlsx','odt','ods','odp','rtf','epub','csv']);
 let anydocInit,liteparseInit,ocrSequence=0;
 const pending=new Map();
@@ -22,7 +23,12 @@ function requestOcr(imageData,width,height){
     self.postMessage({kind:'ocr',id,image,width,height},[image]);
   });
 }
-async function liteparse(bytes,ocr,language){
+async function inspectPdf(bytes){
+  liteparseInit ??= import('@llamaindex/liteparse-wasm').then(async m=>{await m.default();return m;});
+  const m=await liteparseInit,parser=new m.LiteParse({ocrEnabled:false,outputFormat:'json',maxPages:MAX_NATIVE_PAGES,numWorkers:1});
+  try{return await parser.isComplex(bytes)}finally{if(typeof parser.free==='function')parser.free()}
+}
+async function liteparse(bytes,ocr,language,inspection=null){
   if(new TextDecoder().decode(bytes.subarray(0,5))!=='%PDF-')fail('LiteParse requires a PDF file. Choose AnyDoc for Office documents.');
   liteparseInit ??= import('@llamaindex/liteparse-wasm').then(async m=>{await m.default();return m;});
   const m=await liteparseInit;
@@ -36,7 +42,7 @@ async function liteparse(bytes,ocr,language){
   }};
   const parser=new m.LiteParse(config);
   try{
-    const complexity=await parser.isComplex(bytes);
+    const complexity=inspection??await parser.isComplex(bytes);
     if(!Array.isArray(complexity)||!complexity.length)fail('Unable to inspect PDF pages.');
     if(complexity.length>maxPages)fail('This mode supports PDFs of up to '+maxPages+' pages.');
     const result=await parser.parse(bytes);
@@ -53,10 +59,20 @@ self.onmessage=async({data})=>{
   try{
     const bytes=new Uint8Array(data.buffer);
     if(!bytes.length||bytes.length>MAX_BYTES)fail('Choose a non-empty document of up to '+MAX_MIB+' MiB.');
-    const markdown=data.engine==='anydoc',ocr=data.engine==='liteparse-ocr';
-    const result=markdown?await anydoc(bytes,data.name):await liteparse(bytes,ocr,['eng','fra','eng+fra'].includes(data.language)?data.language:'eng');
+    const language=['eng','fra','eng+fra'].includes(data.language)?data.language:'eng';
+    let selected=data.engine,result,routing;
+    if(selected==='auto'){
+      const routed=await smartRoute({bytes,name:data.name,inspect:inspectPdf,anydoc,liteparse,language,maxOcrPages:MAX_OCR_PAGES,progress:engine=>self.postMessage({kind:'routing',engine})});
+      ({selected,result,routing}=routed);
+    }else{
+      result=selected==='anydoc'?await anydoc(bytes,data.name):await liteparse(bytes,selected==='liteparse-ocr',language);
+      routing={mode:'manual',selected,reason:'user_selected',attempts:[{engine:selected,status:'success'}],warnings:[]};
+    }
+    const markdown=selected==='anydoc',ocr=selected==='liteparse-ocr';
     const notice=markdown?'Review the extracted text. For scanned PDFs choose the local OCR mode.':ocr?(result.ocrFailed?'Some OCR pages failed. Review the partial output.':result.ocrAttempted?'Local OCR attempted on '+result.ocrAttempted+' page(s). Review the experimental output; completeness is not guaranteed.':'No OCR was required by the parser. Review the extracted text.'):(result.ocrPages.length?'OCR is recommended for '+result.ocrPages.length+' page(s). Choose the local OCR mode.':'Native text only; completeness is not guaranteed.');
-    self.postMessage({ok:true,text:markdown?result.markdown:result.text,json:JSON.stringify(result,null,2),extension:markdown?'md':'txt',engine:result.engine,format:result.format,notice});
+    const text=markdown?result.markdown:result.text;
+    const json=JSON.stringify({...result,routing},null,2);
+    self.postMessage({ok:true,text,json,extension:markdown?'md':'txt',engine:result.engine,format:result.format,routing,notice:[...routing.warnings,notice].join(' ')});
   }catch(error){
     const detail=String(error?.message||error);
     const code=error?.code;
@@ -64,7 +80,7 @@ self.onmessage=async({data})=>{
     if(/No text was recognized/i.test(detail))message=detail;
     else if(code==='needsOcr'||/needs OCR|requires OCR|scanned pages|no native PDF text|No extractable text/i.test(detail))message='This document may contain scanned or image-only pages. Choose LiteParse + local OCR.';
     else if(code==='encrypted'||/encrypt|password/i.test(detail))message='The file is encrypted or password protected.';
-    else if(/LiteParse requires|up to \d+ pages|non-empty document|Unable to inspect/i.test(detail))message=detail;
+    else if(/LiteParse requires|up to \d+ pages|non-empty document|Unable to inspect|automatic OCR could not finish/i.test(detail))message=detail;
     self.postMessage({ok:false,message});
   }
 };

@@ -16,11 +16,13 @@ Built by [ScaleMesh](https://scalemesh.org). Part of the [LeadsFarmer developer 
 
 [**Open the free browser converter →**](https://leadsfarmer.github.io/parsefloe/online/)
 
-Choose a file, convert it locally and download Markdown, text or JSON. AnyDoc and LiteParse run in a Web Worker; no server or account is required. The initial parser downloads come from the static site. The browser accepts files up to 50 MiB. Experimental local OCR for scanned PDFs supports English and French (up to 20 pages), and extraction quality depends on the document and device. The Cloudflare Worker API remains limited to 5 MiB and has no OCR.
+Choose files or a folder, convert them locally with Smart Router (or a manual engine), and download Markdown, text, JSON or a ZIP archive. AnyDoc and LiteParse run in a Web Worker; no server or account is required. The initial parser downloads come from the static site. The browser accepts files up to 50 MiB. Experimental local OCR for scanned PDFs supports English and French (up to 20 pages), and extraction quality depends on the document and device. The Cloudflare Worker API remains limited to 5 MiB and has no OCR.
 
 | Capability | ParseFloe Online | Self-hosted Workers |
 | --- | --- | --- |
 | Document input limit | 50 MiB | 5 MiB |
+| Automatic engine selection | Smart Router with PDF inspection and fallback | Manual engine selection |
+| Batch conversion | Up to 20 files / 200 MiB total, sequential; ZIP export | Individual API requests |
 | Document to Markdown | AnyDoc | AnyDoc |
 | PDF native text and JSON | LiteParse, up to 50 pages | LiteParse, up to 50 pages |
 | Scanned PDF OCR | Experimental Tesseract.js, English/French, up to 20 pages | Not implemented |
@@ -32,6 +34,12 @@ Choose a file, convert it locally and download Markdown, text or JSON. AnyDoc an
 **Free tools:** [PDF to Markdown](https://leadsfarmer.github.io/parsefloe/pdf-to-markdown/) · [Word to Markdown](https://leadsfarmer.github.io/parsefloe/word-to-markdown/) · [PDF to JSON](https://leadsfarmer.github.io/parsefloe/pdf-to-json/) · [Scanned PDF OCR](https://leadsfarmer.github.io/parsefloe/scanned-pdf-ocr/).
 
 See [browser architecture and local development](docs/online.md). The 50 MiB limit is an acceptance cap, not a guarantee of successful conversion on every device.
+
+## Smart Router and batch mode
+
+Auto mode routes non-PDFs to AnyDoc. PDFs are inspected with LiteParse: native PDFs prefer Markdown, scanned pages trigger local OCR when within the 20-page OCR cap, and parsing failures may fall back to LiteParse native text. Warnings and the selected engine are recorded in the JSON routing metadata. This is deterministic routing, not an external AI service or a guarantee of extraction quality.
+
+Select up to 20 files or a supported folder (200 MiB total, 50 MiB per file). The browser processes them sequentially to limit concurrent memory use, keeps successful results when another file fails, and exports both text/Markdown and JSON with a manifest in a local ZIP. A 64 MiB retained-output memory budget limits large batches; split batches when necessary. Cancellation keeps completed results.
 
 ## Deploy to Cloudflare
 
@@ -64,7 +72,7 @@ This repository contains the Worker and browser integration layers, not a new pa
 
 ```mermaid
 flowchart LR
-  A[Document] --> B[Browser Web Worker]
+  A[Document or batch] --> B[Browser Web Worker / Smart Router]
   A --> C[Self-hosted Cloudflare Worker]
   B --> D[AnyDoc / LiteParse WASM]
   B --> E[Tesseract.js local OCR]
@@ -156,7 +164,8 @@ Start both local Workers as described above, then run `npm run benchmark` from t
 - [x] Cloudflare deployment buttons and self-hosting guide.
 - [x] English OCR smoke test on an image-only PDF.
 - [ ] Dedicated French OCR, full-limit file and Safari/iPhone tests.
-- [ ] Offline PWA, batch processing and MCP integration.
+- [x] Smart Router and sequential batch processing with ZIP export.
+- [ ] Offline PWA and MCP integration.
 - [ ] Broader benchmarks with scanned, mixed-content and multi-page documents.
 - Better detection of scanned and mixed-content documents.
 - [x] Experimental browser OCR with locally hosted Tesseract.js (English/French).

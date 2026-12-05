@@ -1,4 +1,6 @@
 import { chromium } from 'playwright';
+import {readFile} from 'node:fs/promises';
+import {unzipSync,strFromU8} from 'fflate';
 import assert from 'node:assert/strict';
 import { samplePdf } from '../scripts/sample-pdf.mjs';
 const base=process.env.TEST_URL||'http://127.0.0.1:4173/parsefloe/online/';
@@ -24,7 +26,7 @@ try{
   await page.locator('#sample').click();
   assert.match(await convert(),/ParseFloe\s+sample\s+document/i);
   await page.locator('#json-tab').click();
-  const parsed=JSON.parse(await page.locator('#output').inputValue());assert.equal(parsed.engine,'AnyDoc');assert.match(parsed.markdown,/Document\s+parsing\s+at\s+the\s+edge/i);
+  const parsed=JSON.parse(await page.locator('#output').inputValue());assert.equal(parsed.engine,'AnyDoc');assert.equal(parsed.routing.mode,'auto');assert.equal(parsed.routing.selected,'anydoc');assert.match(parsed.markdown,/Document\s+parsing\s+at\s+the\s+edge/i);
   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
   assert.equal(download.suggestedFilename(),'parsefloe-sample.json');
   await page.locator('#file').setInputFiles({name:'sample.csv',mimeType:'text/csv',buffer:Buffer.from('name,quantity\nWidget,42\n')});
@@ -58,11 +60,32 @@ try{
   assert.match(await convert(),/PARSEFLOE\s+LOCAL\s+OCR/i);
   await page.locator('#json-tab').click();const ocr=JSON.parse(await page.locator('#output').inputValue());
   assert.equal(ocr.ocr,true);assert.ok(ocr.ocrSucceeded>=1);assert.equal(ocr.ocrFailed,0);
+  // Mixed batch: text PDF, CSV, scanned PDF, invalid file. Keep successful results when one fails.
+  await page.locator('#engine').selectOption('auto');
+  await page.locator('#file').setInputFiles([
+    {name:'duplicate.pdf',mimeType:'application/pdf',buffer:samplePdf()},
+    {name:'sample.csv',mimeType:'text/csv',buffer:Buffer.from('name,quantity\nBatchWidget,17\n')},
+    {name:'duplicate.pdf',mimeType:'application/pdf',buffer:scanned},
+    {name:'empty.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(0)}
+  ]);
+  assert.match(await convert(),/ParseFloe\s+sample\s+document/i);
+  assert.equal(await page.locator('.queue-item[data-state="done"]').count(),3);
+  assert.equal(await page.locator('.queue-item[data-state="error"]').count(),1);
+  await page.locator('.queue-item[data-index="2"]').click();
+  assert.match(await page.locator('#output').inputValue(),/PARSEFLOE\s+LOCAL\s+OCR/i);
+  await page.locator('#json-tab').click();const routed=JSON.parse(await page.locator('#output').inputValue());
+  assert.equal(routed.routing.selected,'liteparse-ocr');assert.equal(routed.routing.mode,'auto');
+  const [zipDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#download-all').click()]);
+  assert.equal(zipDownload.suggestedFilename(),'parsefloe-results.zip');
+  const zip=unzipSync(new Uint8Array(await readFile(await zipDownload.path()))),manifest=JSON.parse(strFromU8(zip['manifest.json']));
+  assert.equal(manifest.files.length,4);assert.deepEqual(manifest.files.map(f=>f.status),['done','done','done','error']);
+  assert.ok(zip['001-duplicate.md']);assert.ok(zip['003-duplicate.txt']);assert.ok(zip['003-duplicate.json']);
+  assert.match(strFromU8(zip['002-sample.md']),/BatchWidget/);
   await page.locator('#clear').click();assert.equal(await page.locator('#output').inputValue(),'');
   await page.evaluate(()=>{const dt=new DataTransfer();dt.items.add(new File([new Uint8Array(50*1024*1024+1)],'too-big.pdf',{type:'application/pdf'}));const input=document.querySelector('#file');input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));});
   assert.equal(await page.locator('#status').getAttribute('data-state'),'error');
   assert.equal(await page.locator('#convert').isDisabled(),true);
   assert.deepEqual(unexpected,[],'Unexpected outbound requests');
   assert.deepEqual(errors,[],'Unhandled page errors');
-  console.log('Browser smoke tests passed: native PDF (both engines), CSV, actual image-only PDF OCR, >5 MiB conversion, JSON export, 50 MiB limit, no outbound requests.');
+  console.log('Browser smoke tests passed: native PDF (both engines), CSV, actual image-only PDF OCR, >5 MiB conversion, JSON export, 50 MiB limit, Smart Router, mixed batch and ZIP, no outbound requests.');
 }finally{await browser.close()}

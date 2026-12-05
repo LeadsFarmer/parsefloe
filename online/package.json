@@ -14,7 +14,8 @@
     "tesseract.js": "7.0.0",
     "tesseract.js-core": "7.0.0",
     "@tesseract.js-data/eng": "1.0.0",
-    "@tesseract.js-data/fra": "1.0.0"
+    "@tesseract.js-data/fra": "1.0.0",
+    "fflate": "0.8.2"
   },
   "devDependencies": {
     "vite": "7.3.8",
