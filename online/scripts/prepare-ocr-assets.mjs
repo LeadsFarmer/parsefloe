@@ -1,4 +1,4 @@
-import { mkdir, readdir, copyFile, rm } from 'node:fs/promises';
+import { mkdir, readdir, copyFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 const root='public/ocr-assets';
 await rm(root,{recursive:true,force:true});
@@ -13,3 +13,7 @@ for(const [id,path] of [['tesseract-js','tesseract.js'],['tesseract-core','tesse
   for(const name of (await readdir('node_modules/'+path)).filter(n=>/^(license|notice|copying)(\.|$)/i.test(n)))await copyFile('node_modules/'+path+'/'+name,join(root,'licenses',id+'-'+name));
 }
 console.log('Prepared locally hosted OCR runtime and language assets.');
+
+const licenses=(await readdir(join(root,'licenses'))).sort();
+const list=licenses.map(n=>'<li><a href="'+encodeURIComponent(n)+'">'+n+'</a></li>').join('');
+await writeFile(join(root,'licenses','index.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><title>ParseFloe third-party licenses</title><h1>Third-party licenses</h1><p>ParseFloe integration code: MIT. Upstream engines and language data retain their own licenses.</p><ul>'+list+'</ul><p>See <a href="https://github.com/tesseract-ocr/tessdata_best">Tesseract traineddata source</a>, <a href="https://github.com/naptha/tessdata">tessdata packaging</a>, <a href="https://github.com/naptha/tesseract.js">Tesseract.js</a>, <a href="https://github.com/run-llama/liteparse">LiteParse</a> and <a href="https://www.npmjs.com/package/@firecrawl/anydoc-wasm">AnyDoc WASM</a> for further notices.</p></html>');
