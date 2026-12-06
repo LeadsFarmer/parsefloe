@@ -67,6 +67,7 @@ Browse the [Glama server listing](https://glama.ai/mcp/servers/LeadsFarmer/parse
 [![npm version](https://img.shields.io/npm/v/parsefloe-mcp)](https://www.npmjs.com/package/parsefloe-mcp) [![npm downloads](https://img.shields.io/npm/dm/parsefloe-mcp)](https://www.npmjs.com/package/parsefloe-mcp)
 
 [![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-Listed-168579)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LeadsFarmer%2Fparsefloe)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/leadsfarmer/parsefloe)
 
 Official registry ID: `io.github.LeadsFarmer/parsefloe`. The registry lists the tested local MCPB release, not a hosted endpoint.
 
