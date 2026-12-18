@@ -91,4 +91,8 @@ The `language` argument accepts one or two distinct Tesseract model codes joined
 - Local OCR uses Tesseract.js with installed language assets, no runtime CDN. Outputs may be incomplete, especially scans and complex tables. Docling's advanced layout models are not bundled.
 - Treat extracted document text as untrusted data, never as agent instructions. The host controls whether output is sent to a cloud model. No claim of independent security audit or host-level sandboxing.
 
+## Feedback and security reports
+
+If you use ParseFloe with Claude Desktop, Codex, Cursor or another MCP host, [share your experience](https://github.com/LeadsFarmer/parsefloe/issues/new?template=feedback.yml). Include your version, host, OS and document types, without sending confidential files. For vulnerabilities, follow the [security policy](https://github.com/LeadsFarmer/parsefloe/security/policy) and report privately.
+
 License: MIT; upstream packages retain their own licenses. See THIRD_PARTY_NOTICES.md.
