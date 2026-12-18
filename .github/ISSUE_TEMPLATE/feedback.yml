@@ -1,0 +1,38 @@
+name: User feedback
+description: Share a ParseFloe use case, installation experience, or suggestion
+title: "[Feedback]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying ParseFloe! Do not submit confidential documents, tokens, or personal data. Report security issues privately via the repository Security tab.
+  - type: dropdown
+    id: distribution
+    attributes:
+      label: How are you using ParseFloe?
+      options:
+        - MCP via npm / npx
+        - MCPB desktop extension
+        - Browser converter
+        - Self-hosted Worker
+        - Other / not installed yet
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version, OS and MCP host (if applicable)
+      placeholder: "e.g. 0.2.1, macOS, Claude Desktop"
+  - type: textarea
+    id: usecase
+    attributes:
+      label: What are you trying to achieve?
+      description: Describe your workflow and document types, using examples without private data.
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What worked, what did not, or what would you improve?
+    validations:
+      required: true

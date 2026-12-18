@@ -1,0 +1,9 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/mcp"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    # Keep Node/WASM/OCR changes reviewable; never auto-merge dependency PRs.
+    versioning-strategy: increase
