@@ -269,6 +269,8 @@ This is a research prototype, not a production-ready public document service. Wo
 
 ## Contributing
 
+Join the [ParseFloe community on GitHub Discussions](https://github.com/LeadsFarmer/parsefloe/discussions) for Q&A, feature ideas and Show and tell. [Introduce your workflow and share feedback](https://github.com/LeadsFarmer/parsefloe/discussions/12).
+
 Using ParseFloe in an AI agent, RAG pipeline or document workflow? [Share your experience or suggest an improvement](https://github.com/LeadsFarmer/parsefloe/issues/new?template=feedback.yml). Tell us your MCP host, OS, version and document types, and what worked or did not. No telemetry or account is required to use the local tools.
 
 Issues and pull requests are welcome, especially reproducible parser failures, test fixtures with clear redistribution rights and benchmark results. Please remove private documents and credentials from reports. Report security vulnerabilities privately using our [security policy](SECURITY.md).
