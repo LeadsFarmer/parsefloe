@@ -1,0 +1,33 @@
+name: MCP Docker — offline validation
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - 'mcp/docker/**'
+      - '.github/workflows/mcp-docker.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build pinned MCP release
+        run: docker build --progress=plain -t parsefloe-glama:ci .
+      - name: Verify container security defaults
+        run: |
+          test "$(docker image inspect parsefloe-glama:ci --format '{{.Config.User}}')" = node
+          test "$(docker image inspect parsefloe-glama:ci --format '{{len .Config.ExposedPorts}}')" = 0
+      - name: Real stdio and file restrictions (offline)
+        run: python3 -u mcp/docker/test_glama.py parsefloe-glama:ci
+      - name: Initialize every bundled OCR model (offline)
+        run: |
+          docker run --rm -i --network none --read-only \
+            --tmpfs /tmp:rw,nosuid,nodev,size=128m --cap-drop ALL \
+            --security-opt no-new-privileges -w /opt/parsefloe \
+            --entrypoint node parsefloe-glama:ci --input-type=module \
+            < mcp/docker/test-models.mjs
